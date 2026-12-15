@@ -8,7 +8,11 @@ import type {
 import { getModelById } from "../data/models";
 import { workloadSchema } from "../schemas/workload";
 
-const TOKENS_PER_MILLION = 1_000_000;
+import {
+  getEffectivePricing,
+  calculateTokenCost,
+  supportsTokenLimits,
+} from "./pricing";
 
 export interface LineCost {
   lineId: string;
@@ -33,19 +37,36 @@ export function calculateLineCost(
   line: WorkloadLine,
   model: ModelPricing
 ): LineCost {
+  if (!supportsTokenLimits(model, line)) {
+    throw new Error(
+      `Workload exceeds token limits for ${model.name}`
+    );
+  }
+
+  const pricing = getEffectivePricing(
+    model,
+    line.inputTokensPerRequest
+  );
+
   const monthlyInputTokens =
-    line.monthlyRequests * line.inputTokensPerRequest;
+    line.monthlyRequests *
+    line.inputTokensPerRequest;
 
   const monthlyOutputTokens =
-    line.monthlyRequests * line.outputTokensPerRequest;
+    line.monthlyRequests *
+    line.outputTokensPerRequest;
 
-  const inputCost =
-    (monthlyInputTokens / TOKENS_PER_MILLION) *
-    model.inputPricePerMillion;
+  const inputCost = calculateTokenCost(
+    monthlyInputTokens,
+    pricing.inputPrice
+  );
 
-  const outputCost =
-    (monthlyOutputTokens / TOKENS_PER_MILLION) *
-    model.outputPricePerMillion;
+  const outputCost = calculateTokenCost(
+    monthlyOutputTokens,
+    pricing.outputPrice
+  );
+
+  const totalCost = inputCost + outputCost;
 
   return {
     lineId: line.id,
@@ -56,20 +77,22 @@ export function calculateLineCost(
     monthlyOutputTokens,
     inputCost,
     outputCost,
-    totalCost: inputCost + outputCost,
+    totalCost,
   };
 }
 
 export function calculateBaseline(
   workload: Workload
 ): BaselineResult {
-  const validatedWorkload = workloadSchema.parse(workload);
+  const validated = workloadSchema.parse(workload);
 
-  const lines = validatedWorkload.lines.map((line) => {
+  const lines = validated.lines.map((line) => {
     const model = getModelById(line.modelId);
 
     if (!model) {
-      throw new Error(`Unknown model: ${line.modelId}`);
+      throw new Error(
+        `Unknown model: ${line.modelId}`
+      );
     }
 
     return calculateLineCost(line, model);
@@ -81,7 +104,7 @@ export function calculateBaseline(
   );
 
   return {
-    workloadName: validatedWorkload.name,
+    workloadName: validated.name,
     lines,
     monthlyCost,
     annualCost: monthlyCost * 12,

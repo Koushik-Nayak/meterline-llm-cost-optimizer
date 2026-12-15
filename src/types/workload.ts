@@ -61,16 +61,40 @@ export interface Workload {
   lines: WorkloadLine[];
 }
 
+export interface ContextPricing {
+  inputTokenThreshold: number;
+  inputPricePerMillion: number;
+  outputPricePerMillion: number;
+  cachedInputPricePerMillion: number | null;
+  cacheWritePricePerMillion?: number | null;
+}
+
 export interface ModelPricing {
   id: string;
   name: string;
   provider: ModelProvider;
   tier: ModelTier;
+
   inputPricePerMillion: number;
   outputPricePerMillion: number;
+
   cachedInputPricePerMillion: number | null;
+  cacheWritePricePerMillion?: number | null;
+  minimumCacheableTokens?: number;
+  cacheStoragePricePerMillionPerHour?: number;
+  cacheMode?: "automatic" | "explicit" | "unsupported";
+
   batchDiscount: number;
+
+  contextPricing?: ContextPricing[];
+  maxContextTokens?: number;
+  maxOutputTokens?: number;
+
   supportedTasks: TaskType[];
+  taskTiers?: Partial<Record<TaskType, ModelTier>>;
+
   sourceUrl: string;
   verifiedAt: string;
+  pricingNotes?: string;
 }
+

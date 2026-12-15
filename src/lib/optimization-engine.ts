@@ -11,7 +11,12 @@ import { models, getModelById } from "../data/models";
 import { workloadSchema } from "../schemas/workload";
 import { calculateLineCost } from "./cost-engine";
 
-const TOKENS_PER_MILLION = 1_000_000;
+import {
+  supportsTokenLimits,
+  estimateCacheSavings,
+  estimateBatchSavings,
+} from "./pricing";
+
 const COMMITTED_DISCOUNT = 0.2;
 const ROUTING_SHARE = 0.3;
 
@@ -58,6 +63,7 @@ export interface LineOptimization {
   alternatives: ModelOption[];
   reason: string;
   routingShare: number;
+  warnings: string[];
 }
 
 export interface OptimizationResult {
@@ -71,6 +77,7 @@ export interface OptimizationResult {
   savings: SavingsBreakdown;
   lines: LineOptimization[];
   message: string;
+  warnings: string[];
 }
 
 interface TrafficSegment {
@@ -86,6 +93,7 @@ interface Strategy {
   cachingSavings: number;
   batchSavings: number;
   finalCost: number;
+  warnings: string[];
 }
 
 function emptySavings(): SavingsBreakdown {
@@ -98,13 +106,23 @@ function emptySavings(): SavingsBreakdown {
   };
 }
 
+function getTaskTier(
+  model: ModelPricing,
+  line: WorkloadLine
+): ModelTier {
+  return (
+    model.taskTiers?.[line.taskType] ??
+    model.tier
+  );
+}
+
 export function meetsQualityRequirement(
   model: ModelPricing,
   line: WorkloadLine
 ): boolean {
   return (
     model.supportedTasks.includes(line.taskType) &&
-    tierRank[model.tier] >=
+    tierRank[getTaskTier(model, line)] >=
       qualityRank[line.qualityRequirement]
   );
 }
@@ -113,8 +131,11 @@ function getEligibleModels(
   line: WorkloadLine
 ): ModelPricing[] {
   return models
-    .filter((model) =>
-      meetsQualityRequirement(model, line)
+    .filter(
+      (model) =>
+        Boolean(model.verifiedAt) &&
+        supportsTokenLimits(model, line) &&
+        meetsQualityRequirement(model, line)
     )
     .sort(
       (a, b) =>
@@ -127,7 +148,7 @@ function getEligibleModels(
 function getTradeOff(tier: ModelTier): string {
   switch (tier) {
     case "flagship":
-      return "Higher capability with higher potential cost.";
+      return "Higher capability; potentially higher cost.";
 
     case "mid":
       return "Balance between capability and cost.";
@@ -142,14 +163,18 @@ export function getModelAlternatives(
 ): ModelOption[] {
   return getEligibleModels(line)
     .slice(0, 3)
-    .map((model) => ({
-      modelId: model.id,
-      modelName: model.name,
-      tier: model.tier,
-      monthlyCost:
-        calculateLineCost(line, model).totalCost,
-      tradeOff: getTradeOff(model.tier),
-    }));
+    .map((model) => {
+      const tier = getTaskTier(model, line);
+
+      return {
+        modelId: model.id,
+        modelName: model.name,
+        tier,
+        monthlyCost:
+          calculateLineCost(line, model).totalCost,
+        tradeOff: getTradeOff(tier),
+      };
+    });
 }
 
 function evaluateStrategy(
@@ -162,6 +187,8 @@ function evaluateStrategy(
   let cachingSavings = 0;
   let batchSavings = 0;
 
+  const warnings: string[] = [];
+
   for (const segment of segments) {
     const { model, share } = segment;
 
@@ -172,36 +199,58 @@ function evaluateStrategy(
     baseCost += segmentCost;
 
     const batchFraction =
-      model.batchDiscount > 0
+      model.verifiedAt && model.batchDiscount > 0
         ? line.batchShare
         : 0;
 
     const onlineFraction = 1 - batchFraction;
 
-    // Batch and cache are applied to separate traffic.
-    // This avoids assuming unsupported discount stacking.
-    batchSavings +=
-      segmentCost *
-      batchFraction *
-      model.batchDiscount;
+    // Apply batch discounts only to eligible traffic.
+    batchSavings += estimateBatchSavings(
+      segmentCost,
+      model,
+      batchFraction
+    );
 
-    if (model.cachedInputPricePerMillion !== null) {
-      const repeatedInputTokens =
-        line.monthlyRequests *
-        line.inputTokensPerRequest *
-        line.cacheShare *
-        share *
-        onlineFraction;
+    // Cache savings apply only to non-batch traffic.
+    const cacheEstimate = estimateCacheSavings(
+      line,
+      model,
+      share * onlineFraction
+    );
 
-      const priceDifference = Math.max(
-        0,
-        model.inputPricePerMillion -
-          model.cachedInputPricePerMillion
+    cachingSavings += cacheEstimate.savings;
+
+    if (
+      line.cacheShare > 0 &&
+      onlineFraction > 0
+    ) {
+      warnings.push(
+        `${model.name}: ${cacheEstimate.reason}`
       );
+    }
 
-      cachingSavings +=
-        (repeatedInputTokens / TOKENS_PER_MILLION) *
-        priceDifference;
+    if (!model.verifiedAt) {
+      warnings.push(
+        `${model.name}: Pricing is provisional.`
+      );
+    }
+
+    if (
+      model.maxContextTokens === undefined ||
+      model.maxOutputTokens === undefined
+    ) {
+      warnings.push(
+        `${model.name}: Token limits are not fully verified.`
+      );
+    }
+
+    if (
+      model.taskTiers?.[line.taskType] === undefined
+    ) {
+      warnings.push(
+        `${model.name}: Quality uses a general model tier rather than task-specific evidence.`
+      );
     }
   }
 
@@ -218,6 +267,7 @@ function evaluateStrategy(
     cachingSavings,
     batchSavings,
     finalCost,
+    warnings: [...new Set(warnings)],
   };
 }
 
@@ -227,7 +277,9 @@ export function optimizeLine(
   const currentModel = getModelById(line.modelId);
 
   if (!currentModel) {
-    throw new Error(`Unknown model: ${line.modelId}`);
+    throw new Error(
+      `Unknown model: ${line.modelId}`
+    );
   }
 
   const currentMonthlyCost =
@@ -244,7 +296,7 @@ export function optimizeLine(
     ),
   ];
 
-  // Evaluate full model replacements.
+  // Compare full replacements using eligible models.
   for (const candidate of eligibleModels) {
     if (candidate.id === currentModel.id) {
       continue;
@@ -267,23 +319,25 @@ export function optimizeLine(
     );
   }
 
-  // Routing is a separate alternative to full replacement.
-  // Assume 30% of requests are easy for supported tasks.
   const routingTasks = [
     "chat",
     "classification-extraction",
     "summarization",
   ];
 
+  // Routing is evaluated separately from full replacement.
   if (
     line.qualityRequirement !== "must-stay-frontier" &&
+    meetsQualityRequirement(currentModel, line) &&
     routingTasks.includes(line.taskType)
   ) {
     const smallModels = models.filter(
       (model) =>
+        Boolean(model.verifiedAt) &&
         model.tier === "small" &&
         model.id !== currentModel.id &&
-        model.supportedTasks.includes(line.taskType)
+        model.supportedTasks.includes(line.taskType) &&
+        supportsTokenLimits(model, line)
     );
 
     for (const smallModel of smallModels) {
@@ -315,7 +369,9 @@ export function optimizeLine(
   }
 
   const best = strategies.sort(
-    (a, b) => a.finalCost - b.finalCost
+    (a, b) =>
+      a.finalCost - b.finalCost ||
+      a.modelName.localeCompare(b.modelName)
   )[0];
 
   const savings = emptySavings();
@@ -338,8 +394,7 @@ export function optimizeLine(
 
   const optimizedMonthlyCost = best.finalCost;
 
-  // Meterline's hypothetical 20% discount is applied
-  // to the remaining optimized spend, not the original bill.
+  // Hypothetical Meterline discount on remaining spend.
   savings.committedCapacity =
     optimizedMonthlyCost * COMMITTED_DISCOUNT;
 
@@ -352,17 +407,38 @@ export function optimizeLine(
     currentMonthlyCost - optimizedMonthlyCost
   );
 
+  const warnings = [...best.warnings];
+
+  if (!currentModel.verifiedAt) {
+    warnings.push(
+      "The current model uses provisional pricing. Savings should be treated as illustrative."
+    );
+  }
+
+  if (
+    !meetsQualityRequirement(currentModel, line) &&
+    best.type === "keep"
+  ) {
+    warnings.push(
+      "The current model does not meet the configured quality classification. No cheaper qualifying replacement was selected."
+    );
+  }
+
   let reason: string;
 
   if (best.type === "downgrade") {
     reason =
-      "Switch to a lower-cost model that meets the configured task and quality requirements.";
+      "Switch to a lower-cost model that meets the configured task and estimated quality tier.";
   } else if (best.type === "routing") {
     reason =
-      "Assume 30% of requests are simple enough for a small model while the remaining 70% stay on the current model.";
+      "Route an assumed 30% of simpler requests to a small model and retain the current model for the remaining 70%.";
+
+    warnings.push(
+      "Routing requires evaluation on real requests before production use."
+    );
   } else if (monthlySavings > 0) {
     reason =
-      "Keep the current model and reduce spend through eligible caching or batch pricing.";
+      "Keep the current model and reduce spending through eligible caching or batch pricing.";
   } else {
     reason =
       "No cheaper eligible strategy was found under the current assumptions.";
@@ -384,6 +460,7 @@ export function optimizeLine(
     reason,
     routingShare:
       best.type === "routing" ? ROUTING_SHARE : 0,
+    warnings: [...new Set(warnings)],
   };
 }
 
@@ -433,6 +510,12 @@ export function optimizeWorkload(
       ? (monthlySavings / currentMonthlyCost) * 100
       : 0;
 
+  const warnings = [
+    ...new Set(
+      lines.flatMap((line) => line.warnings)
+    ),
+  ];
+
   let message: string;
 
   if (monthlySavings > 1000) {
@@ -457,5 +540,6 @@ export function optimizeWorkload(
     savings,
     lines,
     message,
+    warnings,
   };
 }
