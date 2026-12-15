@@ -145,14 +145,7 @@ export default function WorkloadForm({
               JSON.parse(stored)
             );
 
-            if (
-              parsed.success &&
-              parsed.data.lines.every((line) =>
-                models.some(
-                  (model) => model.id === line.modelId
-                )
-              )
-            ) {
+            if (parsed.success) {
               setWorkload(parsed.data);
             }
           }
@@ -323,6 +316,18 @@ export default function WorkloadForm({
       return;
     }
 
+    const unavailableModels = result.data.lines.filter(
+      (line) =>
+        !models.some((model) => model.id === line.modelId)
+    );
+
+    if (unavailableModels.length > 0) {
+      setError(
+        "Select a supported current model for every workload before analyzing costs."
+      );
+      return;
+    }
+
     try {
       onAnalyze(result.data);
       setError("");
@@ -449,7 +454,10 @@ export default function WorkloadForm({
         );
 
         const provider =
-          selectedModel?.provider ?? "openai";
+          selectedModel?.provider ??
+          (line.modelId.startsWith("gemini-")
+            ? "google"
+            : "openai");
 
         const availableModels = models.filter(
           (model) => model.provider === provider
@@ -514,6 +522,18 @@ export default function WorkloadForm({
               />
             </label>
 
+            {!selectedModel && (
+              <div
+                role="alert"
+                className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+              >
+                Your previously selected model is no longer
+                available in the catalogue. Select a supported
+                model below. Your other workload values have
+                been preserved.
+              </div>
+            )}
+
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <label className={labelClass}>
                 Current provider
@@ -554,6 +574,12 @@ export default function WorkloadForm({
                   }
                   className={inputClass}
                 >
+                  {!selectedModel && (
+                    <option value={line.modelId} disabled>
+                      Unavailable: {line.modelId}
+                    </option>
+                  )}
+
                   {availableModels.map((model) => (
                     <option
                       key={model.id}
