@@ -1,4 +1,5 @@
 import { checkRateLimit } from "@/lib/rate-limit";
+import { AIBudgetExceededError } from "@/lib/ai-budget";
 import { NextRequest, NextResponse } from "next/server";
 import { extractWorkload } from "@/lib/ai-intake";
 import { aiIntakeRequestSchema } from "@/schemas/ai-intake";
@@ -82,6 +83,21 @@ export async function POST(request: NextRequest) {
       }
     );
   } catch (error) {
+    if (error instanceof AIBudgetExceededError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+        },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
     if (error instanceof RequestBodyError) {
       return NextResponse.json(
         {

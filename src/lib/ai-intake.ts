@@ -1,5 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
+import { reserveAIBudget } from "@/lib/ai-budget";
 import { models } from "@/data/models";
 
 import {
@@ -161,8 +162,15 @@ export async function extractWorkload(
     throw new Error("AI intake is not configured.");
   }
 
+  await reserveAIBudget(model);
+
   const ai = new GoogleGenAI({
     apiKey,
+    httpOptions: {
+      retryOptions: {
+        attempts: 1,
+      },
+    },
   });
 
   const response = await ai.models.generateContent({
