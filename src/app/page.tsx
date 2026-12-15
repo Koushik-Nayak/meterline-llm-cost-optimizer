@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 
 import {
   Calculator,
@@ -18,9 +19,7 @@ import Header from "@/components/header";
 import Hero from "@/components/hero";
 import Footer from "@/components/footer";
 import WorkloadForm from "@/components/workload-form";
-import AIIntakeForm from "@/components/ai-intake-form";
-import ResultsDashboard from "@/components/results-dashboard";
-import ShareReport from "@/components/share-report";
+
 
 import {
   optimizeWorkload,
@@ -37,6 +36,42 @@ import type {
 import type {
   Workload,
 } from "@/types/workload";
+
+const AIIntakeForm = dynamic(
+  () => import("@/components/ai-intake-form"),
+  {
+    loading: () => (
+      <p role="status" className="p-6 text-sm text-muted">
+        Loading AI input...
+      </p>
+    ),
+  }
+);
+
+const ResultsDashboard = dynamic(
+  () => import("@/components/results-dashboard"),
+  {
+    loading: () => (
+      <div
+        role="status"
+        className="rounded-2xl border border-border bg-white p-8 text-center text-sm text-muted"
+      >
+        Loading your savings report...
+      </div>
+    ),
+  }
+);
+
+const ShareReport = dynamic(
+  () => import("@/components/share-report"),
+  {
+    loading: () => (
+      <p role="status" className="p-6 text-sm text-muted">
+        Loading report sharing...
+      </p>
+    ),
+  }
+);
 
 type InputMode = "manual" | "ai";
 
@@ -360,7 +395,7 @@ export default function Home() {
 
             <div className="min-w-0">
               {result ? (
-                <div className="space-y-6">
+                <div id="results" className="scroll-mt-28 space-y-6">
                   <ResultsDashboard result={result} />
 
                   {analyzedWorkload && (
