@@ -1,3 +1,4 @@
+import { arePublicApisEnabled } from "@/lib/api-config";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { leadSchema } from "@/schemas/lead";
@@ -12,7 +13,7 @@ export const runtime = "nodejs";
 const MAX_REQUEST_BYTES = 8192;
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") {
+  if (!arePublicApisEnabled()) {
     return NextResponse.json(
       {
         success: false,
