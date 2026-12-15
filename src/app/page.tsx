@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   Calculator,
@@ -18,6 +18,7 @@ import Header from "@/components/header";
 import Hero from "@/components/hero";
 import Footer from "@/components/footer";
 import WorkloadForm from "@/components/workload-form";
+import AIIntakeForm from "@/components/ai-intake-form";
 import ResultsDashboard from "@/components/results-dashboard";
 
 import {
@@ -29,15 +30,21 @@ import type {
 } from "@/lib/optimization-engine";
 
 import type {
+  AIIntakeResponse,
+} from "@/schemas/ai-intake";
+
+import type {
   Workload,
 } from "@/types/workload";
+
+type InputMode = "manual" | "ai";
 
 const steps = [
   {
     number: "01",
     title: "Describe your workload",
     description:
-      "Choose your current models and enter monthly requests, average tokens and workload requirements.",
+      "Enter your LLM usage manually or describe your workload in plain English using AI-powered input.",
     icon: ListChecks,
   },
   {
@@ -70,7 +77,7 @@ const faqs = [
   {
     question: "What data does TokenPilot store?",
     answer:
-      "The manual workload form currently stores your configuration in your browser's local storage. You should not enter API keys, passwords, customer records or confidential prompts.",
+      "Your workload configuration is stored in your browser's local storage. AI-powered descriptions are sent to Google Gemini for extraction. Do not enter API keys, passwords, customer records or confidential prompts.",
   },
   {
     question: "Will switching models reduce answer quality?",
@@ -85,8 +92,57 @@ const faqs = [
 ];
 
 export default function Home() {
+  const [inputMode, setInputMode] =
+    useState<InputMode>("manual");
+
+  const [aiResult, setAIResult] =
+    useState<AIIntakeResponse | null>(null);
+
   const [result, setResult] =
     useState<OptimizationResult | null>(null);
+
+  const [formVersion, setFormVersion] =
+    useState(0);
+
+  const [aiVersion, setAIVersion] =
+    useState(0);
+
+  const activeAISession = useRef(0);
+
+  function changeInputMode(mode: InputMode) {
+    if (mode === inputMode) return;
+
+    activeAISession.current += 1;
+    setInputMode(mode);
+
+    if (mode === "ai") {
+      setAIVersion(activeAISession.current);
+    }
+  }
+
+  function handleAIExtracted(
+    extracted: AIIntakeResponse,
+    sessionId: number
+  ) {
+    if (sessionId !== activeAISession.current) {
+      return;
+    }
+
+    activeAISession.current += 1;
+
+    setAIResult(extracted);
+    setResult(null);
+    setFormVersion((previous) => previous + 1);
+    setInputMode("manual");
+
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById("workload-review")
+        ?.scrollIntoView({
+          block: "start",
+        });
+    });
+  }
 
   function handleAnalyze(workload: Workload) {
     const analysis = optimizeWorkload(workload);
@@ -206,44 +262,89 @@ export default function Home() {
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-              Configure one or more workloads to
-              calculate current spending and explore
+              Configure one or more workloads manually
+              or use AI-powered input to explore
               lower-cost alternatives.
             </p>
           </div>
 
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+
             {/* Workload input */}
 
             <div className="min-w-0">
-              <div className="mb-5 grid grid-cols-2 gap-3">
-                <div className="flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 border-primary bg-blue-50 p-3 text-center text-sm font-semibold text-primary">
+              <div
+                role="group"
+                aria-label="Workload input method"
+                className="mb-5 grid grid-cols-2 gap-3"
+              >
+                <button
+                  type="button"
+                  aria-pressed={inputMode === "manual"}
+                  onClick={() =>
+                    changeInputMode("manual")
+                  }
+                  className={`flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 p-3 text-center text-sm font-semibold transition ${
+                    inputMode === "manual"
+                      ? "border-primary bg-blue-50 text-primary"
+                      : "border-border bg-white text-muted hover:border-primary"
+                  }`}
+                >
                   <ListChecks
                     size={20}
                     className="shrink-0"
                     aria-hidden="true"
                   />
+
                   Manual input
-                </div>
+                </button>
 
-                <div className="flex min-h-16 flex-col items-center justify-center rounded-xl border border-border bg-white p-3 text-muted">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <Sparkles
-                      size={18}
-                      aria-hidden="true"
-                    />
-                    AI-powered input
-                  </span>
+                <button
+                  type="button"
+                  aria-pressed={inputMode === "ai"}
+                  onClick={() =>
+                    changeInputMode("ai")
+                  }
+                  className={`flex min-h-16 items-center justify-center gap-2 rounded-xl border-2 p-3 text-center text-sm font-semibold transition ${
+                    inputMode === "ai"
+                      ? "border-primary bg-blue-50 text-primary"
+                      : "border-border bg-white text-muted hover:border-primary"
+                  }`}
+                >
+                  <Sparkles
+                    size={20}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
 
-                  <span className="mt-1 text-xs">
-                    Coming soon
-                  </span>
-                </div>
+                  AI-powered input
+                </button>
               </div>
 
-              <WorkloadForm
-                onAnalyze={handleAnalyze}
-              />
+              {inputMode === "ai" && (
+                <AIIntakeForm
+                  key={aiVersion}
+                  onExtracted={(extracted) => {
+                    handleAIExtracted(extracted, aiVersion);
+                  }}
+                  onManualInput={() =>
+                    changeInputMode("manual")
+                  }
+                />
+              )}
+
+              <div
+                id="workload-review"
+                hidden={inputMode !== "manual"}
+                className="scroll-mt-28"
+              >
+                <WorkloadForm
+                  key={formVersion}
+                  aiResult={aiResult}
+                  onAnalyze={handleAnalyze}
+                  onChange={() => setResult(null)}
+                />
+              </div>
             </div>
 
             {/* Results */}
@@ -265,9 +366,9 @@ export default function Home() {
                   </h3>
 
                   <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-muted">
-                    Configure your workload and select
-                    Analyze and optimize costs to
-                    generate your personalized report.
+                    Configure your workload, review
+                    your values and calculate costs
+                    to generate your personalized report.
                   </p>
 
                   <div className="mx-auto mt-8 max-w-sm space-y-3 text-left">
@@ -298,6 +399,7 @@ export default function Home() {
                       className="rotate-180"
                       aria-hidden="true"
                     />
+
                     Complete the form above
                   </div>
                 </div>
@@ -327,11 +429,11 @@ export default function Home() {
                   Calculations you can understand
                 </h2>
 
-                <p className="mt-4 text-sm leading-7 text-muted sm:text-base">
-                  TokenPilot uses deterministic
-                  calculations rather than asking an AI
-                  model to invent pricing or savings
-                  figures.
+                <p className="mt-4 text-sm leading-7 text-muted">
+                  TokenPilot uses AI only to extract
+                  workload information. All pricing,
+                  savings and recommendations are
+                  calculated using deterministic logic.
                 </p>
 
                 <div className="mt-6 rounded-xl border border-border bg-background p-5">
@@ -427,7 +529,7 @@ export default function Home() {
         <section
           id="faq"
           aria-labelledby="faq-heading"
-          className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-20"
+          className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
         >
           <div className="text-center">
             <h2

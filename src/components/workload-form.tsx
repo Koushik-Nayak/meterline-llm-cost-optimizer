@@ -9,10 +9,17 @@ import {
   Calculator,
   Save,
   RotateCcw,
+  Sparkles,
+  Info,
 } from "lucide-react";
 
 import { models } from "@/data/models";
 import { workloadSchema } from "@/schemas/workload";
+
+import type {
+  AIIntakeResponse,
+  InferredField,
+} from "@/schemas/ai-intake";
 
 import {
   TASK_LABELS,
@@ -29,6 +36,8 @@ import type {
 
 interface WorkloadFormProps {
   onAnalyze: (workload: Workload) => void;
+  aiResult?: AIIntakeResponse | null;
+  onChange?: () => void;
 }
 
 const STORAGE_KEY = "tokenpilot-workload-v1";
@@ -45,6 +54,21 @@ const PROVIDER_LABELS: Record<ModelProvider, string> = {
 const providers = Object.keys(
   PROVIDER_LABELS
 ) as ModelProvider[];
+
+const FIELD_LABELS: Record<
+  InferredField["field"],
+  string
+> = {
+  name: "Workload description",
+  modelId: "Current model",
+  monthlyRequests: "Monthly requests",
+  inputTokensPerRequest: "Average input tokens",
+  outputTokensPerRequest: "Average output tokens",
+  taskType: "Task type",
+  qualityRequirement: "Quality requirement",
+  cacheShare: "Repeated prompt prefix",
+  batchShare: "Batch eligibility",
+};
 
 const inputClass =
   "mt-2 min-h-11 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm transition focus:border-primary";
@@ -76,11 +100,29 @@ function createInitialWorkload(): Workload {
 
 export default function WorkloadForm({
   onAnalyze,
+  aiResult = null,
+  onChange,
 }: WorkloadFormProps) {
   const [workload, setWorkload] =
-    useState<Workload>(createInitialWorkload);
+    useState<Workload>(
+      () => aiResult?.workload ?? createInitialWorkload()
+    );
+
+  const [inferredFields, setInferredFields] =
+    useState<InferredField[]>(
+      () => aiResult?.inferredFields ?? []
+    );
+
+  const [warnings, setWarnings] =
+    useState<string[]>(
+      () => aiResult?.warnings ?? []
+    );
+
+  const [reviewMode, setReviewMode] =
+    useState(Boolean(aiResult));
 
   const [hydrated, setHydrated] = useState(false);
+
   const [storageAvailable, setStorageAvailable] =
     useState(true);
 
@@ -89,23 +131,30 @@ export default function WorkloadForm({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-        const stored =
-          localStorage.getItem(STORAGE_KEY);
+        if (aiResult) {
+          setWorkload(aiResult.workload);
+          setInferredFields(aiResult.inferredFields);
+          setWarnings(aiResult.warnings);
+          setReviewMode(true);
+        } else {
+          const stored =
+            localStorage.getItem(STORAGE_KEY);
 
-        if (stored) {
-          const parsed = workloadSchema.safeParse(
-            JSON.parse(stored)
-          );
+          if (stored) {
+            const parsed = workloadSchema.safeParse(
+              JSON.parse(stored)
+            );
 
-          if (
-            parsed.success &&
-            parsed.data.lines.every((line) =>
-              models.some(
-                (model) => model.id === line.modelId
+            if (
+              parsed.success &&
+              parsed.data.lines.every((line) =>
+                models.some(
+                  (model) => model.id === line.modelId
+                )
               )
-            )
-          ) {
-            setWorkload(parsed.data);
+            ) {
+              setWorkload(parsed.data);
+            }
           }
         }
       } catch {
@@ -116,20 +165,51 @@ export default function WorkloadForm({
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [aiResult]);
 
   useEffect(() => {
     if (!hydrated) return;
 
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(workload)
-      );
-    } catch {
-      // The form remains usable if storage is blocked.
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(workload)
+        );
+      } catch {
+        setStorageAvailable(false);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [workload, hydrated]);
+
+  function renderFieldLabel(
+    lineId: string,
+    field: InferredField["field"],
+    label: string
+  ) {
+    const inference = inferredFields.find(
+      (item) =>
+        item.lineId === lineId &&
+        item.field === field
+    );
+
+    return (
+      <span className="flex flex-wrap items-center gap-2">
+        <span>{label}</span>
+
+        {inference && (
+          <span
+            title={inference.reason}
+            className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
+          >
+            AI inferred
+          </span>
+        )}
+      </span>
+    );
+  }
 
   function updateLine<K extends keyof WorkloadLine>(
     id: string,
@@ -146,6 +226,18 @@ export default function WorkloadForm({
           : line
       ),
     }));
+
+    setInferredFields((previous) =>
+      previous.filter(
+        (item) =>
+          !(
+            item.lineId === id &&
+            item.field === field
+          )
+      )
+    );
+
+    onChange?.();
   }
 
   function changeProvider(
@@ -172,9 +264,8 @@ export default function WorkloadForm({
       crypto.randomUUID()
     );
 
-    newLine.name = `Workload ${
-      workload.lines.length + 1
-    }`;
+    newLine.name =
+      `Workload ${workload.lines.length + 1}`;
 
     setWorkload((previous) => ({
       ...previous,
@@ -182,28 +273,36 @@ export default function WorkloadForm({
     }));
 
     setError("");
+    onChange?.();
   }
 
   function removeLine(id: string) {
-    setWorkload((previous) => {
-      if (previous.lines.length <= 1) {
-        return previous;
-      }
+    if (workload.lines.length <= 1) return;
 
-      return {
-        ...previous,
-        lines: previous.lines.filter(
-          (line) => line.id !== id
-        ),
-      };
-    });
+    setWorkload((previous) => ({
+      ...previous,
+      lines: previous.lines.filter(
+        (line) => line.id !== id
+      ),
+    }));
+
+    setInferredFields((previous) =>
+      previous.filter(
+        (item) => item.lineId !== id
+      )
+    );
 
     setError("");
+    onChange?.();
   }
 
   function resetWorkload() {
     setWorkload(createInitialWorkload());
+    setInferredFields([]);
+    setWarnings([]);
+    setReviewMode(false);
     setError("");
+    onChange?.();
   }
 
   function handleSubmit(
@@ -241,15 +340,69 @@ export default function WorkloadForm({
       onSubmit={handleSubmit}
       className="space-y-6"
     >
+      {reviewMode && (
+        <div
+          role="status"
+          className="rounded-2xl border border-blue-200 bg-blue-50 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <Sparkles
+              size={23}
+              className="mt-1 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+
+            <div>
+              <h3 className="font-semibold text-blue-900">
+                AI extraction complete
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-blue-900">
+                Review the extracted workload below.
+                Fields marked AI inferred contain
+                assumptions. You can edit every value
+                before calculating costs.
+              </p>
+
+              <p className="mt-3 text-xs font-medium text-blue-800">
+                {workload.lines.length} workload(s)
+                {" · "}
+                {inferredFields.length} inferred
+                field(s) remaining
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {warnings.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <Info size={18} aria-hidden="true" />
+            AI extraction warnings
+          </h3>
+
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-amber-900">
+            {warnings.map((warning, index) => (
+              <li key={index}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold">
-              Configure your workload
+              {reviewMode
+                ? "Review extracted workload"
+                : "Configure your workload"}
             </h3>
 
             <p className="mt-1 text-sm text-muted">
-              Enter your current LLM API usage.
+              {reviewMode
+                ? "Confirm or edit your AI-extracted values."
+                : "Enter your current LLM API usage."}
             </p>
           </div>
 
@@ -258,10 +411,7 @@ export default function WorkloadForm({
             onClick={resetWorkload}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-surface-muted"
           >
-            <RotateCcw
-              size={16}
-              aria-hidden="true"
-            />
+            <RotateCcw size={16} aria-hidden="true" />
             Reset
           </button>
         </div>
@@ -284,7 +434,9 @@ export default function WorkloadForm({
               ...previous,
               name: event.target.value,
             }));
+
             setError("");
+            onChange?.();
           }}
           className={inputClass}
           placeholder="My AI workload"
@@ -302,6 +454,11 @@ export default function WorkloadForm({
         const availableModels = models.filter(
           (model) => model.provider === provider
         );
+
+        const lineInferences =
+          inferredFields.filter(
+            (item) => item.lineId === line.id
+          );
 
         return (
           <fieldset
@@ -328,17 +485,18 @@ export default function WorkloadForm({
                 disabled={workload.lines.length === 1}
                 onClick={() => removeLine(line.id)}
                 aria-label={`Remove workload ${index + 1}`}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-danger hover:bg-danger-light"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-border text-danger hover:bg-danger-light disabled:opacity-40"
               >
-                <Trash2
-                  size={18}
-                  aria-hidden="true"
-                />
+                <Trash2 size={18} aria-hidden="true" />
               </button>
             </div>
 
             <label className={labelClass}>
-              Workload description
+              {renderFieldLabel(
+                line.id,
+                "name",
+                "Workload description"
+              )}
 
               <input
                 type="text"
@@ -371,10 +529,7 @@ export default function WorkloadForm({
                   className={inputClass}
                 >
                   {providers.map((item) => (
-                    <option
-                      key={item}
-                      value={item}
-                    >
+                    <option key={item} value={item}>
                       {PROVIDER_LABELS[item]}
                     </option>
                   ))}
@@ -382,7 +537,11 @@ export default function WorkloadForm({
               </label>
 
               <label className={labelClass}>
-                Current model
+                {renderFieldLabel(
+                  line.id,
+                  "modelId",
+                  "Current model"
+                )}
 
                 <select
                   value={line.modelId}
@@ -400,9 +559,7 @@ export default function WorkloadForm({
                       key={model.id}
                       value={model.id}
                     >
-                      {model.name}
-                      {" — "}
-                      {model.tier}
+                      {model.name} — {model.tier}
                       {!model.verifiedAt
                         ? " (provisional)"
                         : ""}
@@ -412,7 +569,11 @@ export default function WorkloadForm({
               </label>
 
               <label className={labelClass}>
-                Monthly requests
+                {renderFieldLabel(
+                  line.id,
+                  "monthlyRequests",
+                  "Monthly requests"
+                )}
 
                 <input
                   type="number"
@@ -433,7 +594,11 @@ export default function WorkloadForm({
               </label>
 
               <label className={labelClass}>
-                Average input tokens / request
+                {renderFieldLabel(
+                  line.id,
+                  "inputTokensPerRequest",
+                  "Average input tokens / request"
+                )}
 
                 <input
                   type="number"
@@ -454,7 +619,11 @@ export default function WorkloadForm({
               </label>
 
               <label className={labelClass}>
-                Average output tokens / request
+                {renderFieldLabel(
+                  line.id,
+                  "outputTokensPerRequest",
+                  "Average output tokens / request"
+                )}
 
                 <input
                   type="number"
@@ -475,7 +644,11 @@ export default function WorkloadForm({
               </label>
 
               <label className={labelClass}>
-                Task type
+                {renderFieldLabel(
+                  line.id,
+                  "taskType",
+                  "Task type"
+                )}
 
                 <select
                   value={line.taskType}
@@ -503,7 +676,11 @@ export default function WorkloadForm({
             </div>
 
             <label className={`${labelClass} mt-5`}>
-              Quality requirement
+              {renderFieldLabel(
+                line.id,
+                "qualityRequirement",
+                "Quality requirement"
+              )}
 
               <select
                 value={line.qualityRequirement}
@@ -536,7 +713,11 @@ export default function WorkloadForm({
                     htmlFor={`cache-${line.id}`}
                     className={labelClass}
                   >
-                    Repeated prompt prefix
+                    {renderFieldLabel(
+                      line.id,
+                      "cacheShare",
+                      "Repeated prompt prefix"
+                    )}
                   </label>
 
                   <output
@@ -583,7 +764,11 @@ export default function WorkloadForm({
                     htmlFor={`batch-${line.id}`}
                     className={labelClass}
                   >
-                    Requests that can wait 24 hours
+                    {renderFieldLabel(
+                      line.id,
+                      "batchShare",
+                      "Requests that can wait 24 hours"
+                    )}
                   </label>
 
                   <output
@@ -624,6 +809,29 @@ export default function WorkloadForm({
                 </div>
               </div>
             </div>
+
+            {lineInferences.length > 0 && (
+              <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <h4 className="text-sm font-semibold text-amber-900">
+                  AI assumptions to review
+                </h4>
+
+                <ul className="mt-3 space-y-3">
+                  {lineInferences.map((item) => (
+                    <li
+                      key={`${item.lineId}-${item.field}`}
+                      className="text-xs leading-6 text-amber-900"
+                    >
+                      <span className="font-semibold">
+                        {FIELD_LABELS[item.field]}:
+                      </span>
+                      {" "}
+                      {item.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </fieldset>
         );
       })}
@@ -632,11 +840,10 @@ export default function WorkloadForm({
         type="button"
         onClick={addLine}
         disabled={workload.lines.length >= 50}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-muted transition hover:border-primary hover:text-primary"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-muted transition hover:border-primary hover:text-primary disabled:opacity-50"
       >
         <Plus size={19} aria-hidden="true" />
-        Add another workload
-        ({workload.lines.length}/50)
+        Add another workload ({workload.lines.length}/50)
       </button>
 
       {error && (
@@ -651,13 +858,13 @@ export default function WorkloadForm({
       <button
         type="submit"
         disabled={!hydrated}
-        className="flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-primary px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-primary-hover"
+        className="flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-primary px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:opacity-50"
       >
-        <Calculator
-          size={21}
-          aria-hidden="true"
-        />
-        Analyze and optimize costs
+        <Calculator size={21} aria-hidden="true" />
+
+        {reviewMode
+          ? "Confirm and optimize costs"
+          : "Analyze and optimize costs"}
       </button>
 
       <p
