@@ -10,12 +10,15 @@ export interface LeadResult {
   leadId: string;
   reportId: string;
   emailSent: boolean;
+  duplicate: boolean;
 }
 
 export async function createLead(
   input: LeadInput
 ): Promise<LeadResult> {
   const lead = leadSchema.parse(input);
+
+  const email = lead.email.trim().toLowerCase();
 
   const report = await getReport(lead.reportId);
 
@@ -40,7 +43,7 @@ export async function createLead(
     .from("leads")
     .insert({
       report_id: report.id,
-      email: lead.email,
+      email,
       company: lead.company || null,
       role: lead.role || null,
       monthly_spend_band: lead.monthlySpendBand || null,
@@ -49,8 +52,34 @@ export async function createLead(
     .select("id")
     .single();
 
+  if (error?.code === "23505") {
+    const {
+      data: existingLead,
+      error: lookupError,
+    } = await supabase
+      .from("leads")
+      .select("id, email_status")
+      .eq("report_id", report.id)
+      .eq("email", email)
+      .single();
+
+    if (lookupError || !existingLead) {
+      console.error("Failed to retrieve existing lead.");
+
+      throw new Error("Unable to retrieve existing lead.");
+    }
+
+    return {
+      leadId: existingLead.id,
+      reportId: report.id,
+      emailSent: existingLead.email_status === "sent",
+      duplicate: true,
+    };
+  }
+
   if (error || !data) {
     console.error("Failed to save lead.");
+
     throw new Error("Unable to save lead.");
   }
 
@@ -58,7 +87,7 @@ export async function createLead(
 
   try {
     await sendReportEmail({
-      to: lead.email,
+      to: email,
       reportUrl,
       monthlySavings: report.result.monthlySavings,
       annualSavings: report.result.annualSavings,
@@ -87,5 +116,6 @@ export async function createLead(
     leadId: data.id,
     reportId: report.id,
     emailSent,
+    duplicate: false,
   };
 }

@@ -15,6 +15,7 @@ const responseSchema = z.object({
     leadId: z.uuid(),
     reportId: z.uuid(),
     emailSent: z.boolean(),
+    duplicate: z.boolean(),
   }),
 });
 
@@ -41,6 +42,7 @@ export default function LeadCapture({
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
   const [error, setError] = useState("");
 
   const pending = useRef(false);
@@ -82,6 +84,7 @@ export default function LeadCapture({
       const validated = responseSchema.parse(body);
 
       setEmailSent(validated.data.emailSent);
+      setDuplicate(validated.data.duplicate);
       setSubmitted(true);
     } catch {
       setError(
@@ -130,15 +133,21 @@ export default function LeadCapture({
           />
 
           <h4 className="font-semibold">
-            {emailSent
-              ? "Your report email is on its way"
-              : "Your details have been saved"}
+            {duplicate
+              ? "Report already requested"
+              : emailSent
+                ? "Your report email is on its way"
+                : "Your details have been saved"}
           </h4>
 
           <p className="mt-2 text-sm leading-6 text-muted">
-            {emailSent
-              ? "Check your inbox and spam folder for your TokenPilot report."
-              : "Email delivery failed. You can still access your report using the share link below."}
+            {duplicate
+              ? emailSent
+                ? "A report email has already been sent. Check your inbox and spam folder."
+                : "An email was previously requested. No additional email was sent. You can access your report using the share link below."
+              : emailSent
+                ? "Check your inbox and spam folder for your TokenPilot report."
+                : "Email delivery failed. You can still access your report using the share link below."}
           </p>
         </div>
       ) : (

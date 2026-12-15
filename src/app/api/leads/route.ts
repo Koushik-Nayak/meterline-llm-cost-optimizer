@@ -67,12 +67,16 @@ export async function POST(request: Request) {
       {
         success: true,
         data: result,
-        message: result.emailSent
-          ? "Your report email was accepted for delivery."
-          : "Your details were saved, but email sending failed.",
+        message: result.duplicate
+          ? result.emailSent
+            ? "A report email has already been sent to this address."
+            : "A report email has already been requested. No additional email was sent."
+          : result.emailSent
+            ? "Your report email was accepted for delivery."
+            : "Your details were saved, but email sending failed.",
       },
       {
-        status: 201,
+        status: result.duplicate ? 200 : 201,
         headers: {
           "Cache-Control": "no-store",
         },
