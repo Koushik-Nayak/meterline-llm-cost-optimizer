@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { leadSchema } from "@/schemas/lead";
 import { createLead } from "@/lib/lead-service";
+import {
+  readJsonBody,
+  RequestBodyError,
+} from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
@@ -18,50 +22,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const reader = request.body?.getReader();
-
-    if (!reader) {
-      return NextResponse.json(
-        { success: false, error: "Request body is required." },
-        { status: 400 }
-      );
-    }
-
-    const decoder = new TextDecoder();
-    let body = "";
-    let totalBytes = 0;
-
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) break;
-
-      totalBytes += value.byteLength;
-
-      if (totalBytes > MAX_REQUEST_BYTES) {
-        await reader.cancel();
-
-        return NextResponse.json(
-          { success: false, error: "Request is too large." },
-          { status: 413 }
-        );
-      }
-
-      body += decoder.decode(value, { stream: true });
-    }
-
-    body += decoder.decode();
-
-    let input: unknown;
-
-    try {
-      input = JSON.parse(body);
-    } catch {
-      return NextResponse.json(
-        { success: false, error: "Invalid JSON request." },
-        { status: 400 }
-      );
-    }
+    const input = await readJsonBody(
+      request,
+      MAX_REQUEST_BYTES
+    );
 
     const validated = leadSchema.safeParse(input);
 
@@ -93,12 +57,25 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
+    if (error instanceof RequestBodyError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+        },
+        { status: error.status }
+      );
+    }
+
     if (
       error instanceof Error &&
       error.message === "REPORT_NOT_FOUND"
     ) {
       return NextResponse.json(
-        { success: false, error: "Report not found." },
+        {
+          success: false,
+          error: "Report not found.",
+        },
         { status: 404 }
       );
     }
@@ -108,7 +85,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "Unable to process your request. Please try again.",
+        error:
+          "Unable to process your request. Please try again.",
       },
       { status: 500 }
     );

@@ -1,51 +1,35 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { extractWorkload } from "@/lib/ai-intake";
 import { aiIntakeRequestSchema } from "@/schemas/ai-intake";
+import {
+  readJsonBody,
+  RequestBodyError,
+} from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
+const MAX_REQUEST_BYTES = 32768;
+
 export async function POST(request: NextRequest) {
-  // Temporary development-only access.
-  // Public access requires persistent rate and budget limits.
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json(
       {
         success: false,
-        error: "AI intake is temporarily unavailable. Please use manual input.",
+        error:
+          "AI intake is temporarily unavailable. Please use manual input.",
       },
       { status: 503 }
     );
   }
 
   try {
-    const rawBody = await request.text();
+    const body = await readJsonBody(
+      request,
+      MAX_REQUEST_BYTES
+    );
 
-    if (Buffer.byteLength(rawBody, "utf8") > 32768) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Request is too large.",
-        },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid JSON request.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const validated = aiIntakeRequestSchema.safeParse(body);
+    const validated =
+      aiIntakeRequestSchema.safeParse(body);
 
     if (!validated.success) {
       return NextResponse.json(
@@ -75,7 +59,17 @@ export async function POST(request: NextRequest) {
         },
       }
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+        },
+        { status: error.status }
+      );
+    }
+
     console.error("AI workload extraction failed.");
 
     return NextResponse.json(
