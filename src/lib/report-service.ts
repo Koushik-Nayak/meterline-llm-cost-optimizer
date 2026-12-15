@@ -1,6 +1,8 @@
 
 import "server-only";
 
+import { z } from "zod";
+
 import { getSupabaseClient } from "@/lib/supabase";
 import { optimizeWorkload } from "@/lib/optimization-engine";
 import { workloadSchema } from "@/schemas/workload";
@@ -10,6 +12,7 @@ import type { OptimizationResult } from "@/lib/optimization-engine";
 
 export interface SavedReport {
   id: string;
+  workload: Workload;
   result: OptimizationResult;
   createdAt: string;
 }
@@ -19,7 +22,6 @@ export async function saveReport(
 ): Promise<SavedReport> {
   const validated = workloadSchema.parse(workload);
 
-  // Remove user-provided names from public reports.
   const publicWorkload: Workload = {
     name: "LLM workload report",
     lines: validated.lines.map((line, index) => ({
@@ -29,7 +31,6 @@ export async function saveReport(
     })),
   };
 
-  // Always recalculate costs on the server.
   const result = optimizeWorkload(publicWorkload);
 
   const supabase = getSupabaseClient();
@@ -55,6 +56,7 @@ export async function saveReport(
 
   return {
     id: data.id,
+    workload: publicWorkload,
     result,
     createdAt: data.created_at,
   };
@@ -63,11 +65,15 @@ export async function saveReport(
 export async function getReport(
   reportId: string
 ): Promise<SavedReport | null> {
+  if (!z.uuid().safeParse(reportId).success) {
+    return null;
+  }
+
   const supabase = getSupabaseClient();
 
   const { data, error } = await supabase
     .from("reports")
-    .select("id, result, created_at")
+    .select("id, workload, result, created_at")
     .eq("id", reportId)
     .maybeSingle();
 
@@ -80,8 +86,16 @@ export async function getReport(
     return null;
   }
 
+  const validated = workloadSchema.safeParse(data.workload);
+
+  if (!validated.success) {
+    console.error("Stored workload is invalid.");
+    throw new Error("Unable to read the stored workload.");
+  }
+
   return {
     id: data.id,
+    workload: validated.data,
     result: data.result as OptimizationResult,
     createdAt: data.created_at,
   };

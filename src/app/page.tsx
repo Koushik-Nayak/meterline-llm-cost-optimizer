@@ -20,6 +20,7 @@ import Footer from "@/components/footer";
 import WorkloadForm from "@/components/workload-form";
 import AIIntakeForm from "@/components/ai-intake-form";
 import ResultsDashboard from "@/components/results-dashboard";
+import ShareReport from "@/components/share-report";
 
 import {
   optimizeWorkload,
@@ -144,9 +145,17 @@ export default function Home() {
     });
   }
 
+  const [analyzedWorkload, setAnalyzedWorkload] =
+    useState<Workload | null>(null);
+
+  const [analysisVersion, setAnalysisVersion] =
+    useState(0);
+
   function handleAnalyze(workload: Workload) {
     const analysis = optimizeWorkload(workload);
 
+    setAnalyzedWorkload(structuredClone(workload));
+    setAnalysisVersion((previous) => previous + 1);
     setResult(analysis);
 
     window.requestAnimationFrame(() => {
@@ -351,7 +360,16 @@ export default function Home() {
 
             <div className="min-w-0">
               {result ? (
-                <ResultsDashboard result={result} />
+                <div className="space-y-6">
+                  <ResultsDashboard result={result} />
+
+                  {analyzedWorkload && (
+                    <ShareReport
+                      key={analysisVersion}
+                      workload={analyzedWorkload}
+                    />
+                  )}
+                </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center sm:px-10">
                   <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-primary">
