@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { extractWorkload } from "@/lib/ai-intake";
 import { aiIntakeRequestSchema } from "@/schemas/ai-intake";
@@ -23,6 +24,27 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const rateLimit = await checkRateLimit(
+      request,
+      "parse-workload"
+    );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many requests. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateLimit.retryAfter),
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
     const body = await readJsonBody(
       request,
       MAX_REQUEST_BYTES

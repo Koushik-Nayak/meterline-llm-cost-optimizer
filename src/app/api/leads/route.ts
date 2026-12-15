@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { leadSchema } from "@/schemas/lead";
 import { createLead } from "@/lib/lead-service";
@@ -22,6 +23,27 @@ export async function POST(request: Request) {
   }
 
   try {
+    const rateLimit = await checkRateLimit(
+      request,
+      "leads"
+    );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many requests. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateLimit.retryAfter),
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
     const input = await readJsonBody(
       request,
       MAX_REQUEST_BYTES
