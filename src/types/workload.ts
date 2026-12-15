@@ -87,6 +87,7 @@ export interface ModelPricing {
   batchDiscount: number;
 
   contextPricing?: ContextPricing[];
+  maxInputTokens?: number;
   maxContextTokens?: number;
   maxOutputTokens?: number;
 

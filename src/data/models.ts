@@ -46,12 +46,37 @@ type PricingDetails = Partial<
     | "cacheStoragePricePerMillionPerHour"
     | "cacheMode"
     | "contextPricing"
+    | "maxInputTokens"
     | "maxContextTokens"
     | "maxOutputTokens"
     | "pricingNotes"
     | "taskTiers"
   >
 >;
+
+function createTaskTiers(
+  tier: ModelTier,
+  supportedTasks: TaskType[]
+): Partial<Record<TaskType, ModelTier>> {
+  const taskTiers: Partial<Record<TaskType, ModelTier>> = {};
+
+  for (const task of supportedTasks) {
+    taskTiers[task] = tier;
+
+    // Apply a conservative policy to complex workloads.
+    if (
+      tier === "mid" &&
+      (
+        task === "code-generation" ||
+        task === "agentic-multi-step"
+      )
+    ) {
+      taskTiers[task] = "small";
+    }
+  }
+
+  return taskTiers;
+}
 
 function createModel(
   id: string,
@@ -76,6 +101,7 @@ function createModel(
     cachedInputPricePerMillion: cachedInputPrice,
     batchDiscount,
     supportedTasks: [...supportedTasks],
+    taskTiers: createTaskTiers(tier, supportedTasks),
     sourceUrl: sources[provider],
     verifiedAt,
     ...details,
@@ -92,9 +118,20 @@ export const models: ModelPricing[] = [
     8, 40, 0.4, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 1_024,
+      cacheMode: "automatic",
       cacheWritePricePerMillion: 10,
+      contextPricing: [
+        {
+          inputTokenThreshold: 272_000,
+          inputPricePerMillion: 16,
+          outputPricePerMillion: 80,
+          cachedInputPricePerMillion: 0.8,
+          cacheWritePricePerMillion: 20,
+        },
+      ],
       pricingNotes:
-        "Standard short-context pricing. Cache write rate uses 30-minute retention.",
+        "Long-context rates apply above 272,000 input tokens. Cache writes use 30-minute retention.",
     }
   ),
 
@@ -106,9 +143,20 @@ export const models: ModelPricing[] = [
     2, 10, 0.1, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 1_024,
+      cacheMode: "automatic",
       cacheWritePricePerMillion: 2.5,
+      contextPricing: [
+        {
+          inputTokenThreshold: 272_000,
+          inputPricePerMillion: 4,
+          outputPricePerMillion: 20,
+          cachedInputPricePerMillion: 0.2,
+          cacheWritePricePerMillion: 5,
+        },
+      ],
       pricingNotes:
-        "Standard short-context pricing. Cache write rate uses 30-minute retention.",
+        "Long-context rates apply above 272,000 input tokens. Cache writes use 30-minute retention.",
     }
   ),
 
@@ -120,9 +168,20 @@ export const models: ModelPricing[] = [
     0.1, 0.5, 0.01, 0.5,
     simpleTasks,
     {
+      minimumCacheableTokens: 1_024,
+      cacheMode: "automatic",
       cacheWritePricePerMillion: 0.125,
+      contextPricing: [
+        {
+          inputTokenThreshold: 272_000,
+          inputPricePerMillion: 0.2,
+          outputPricePerMillion: 1,
+          cachedInputPricePerMillion: 0.02,
+          cacheWritePricePerMillion: 0.25,
+        },
+      ],
       pricingNotes:
-        "Standard short-context pricing. Cache write rate uses 30-minute retention.",
+        "Long-context rates apply above 272,000 input tokens. Cache writes use 30-minute retention.",
     }
   ),
 
@@ -135,6 +194,7 @@ export const models: ModelPricing[] = [
     8, 40, 0.2, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 10,
       cacheMode: "explicit",
       pricingNotes:
@@ -150,6 +210,7 @@ export const models: ModelPricing[] = [
     4, 20, 0.2, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 5,
       cacheMode: "explicit",
       pricingNotes:
@@ -165,6 +226,7 @@ export const models: ModelPricing[] = [
     2, 10, 0.1, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 2.5,
       cacheMode: "explicit",
       pricingNotes:
@@ -180,6 +242,7 @@ export const models: ModelPricing[] = [
     0.1, 0.5, 0.01, 0.5,
     simpleTasks,
     {
+      minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 0.125,
       cacheMode: "explicit",
       contextPricing: [
@@ -197,7 +260,7 @@ export const models: ModelPricing[] = [
   ),
 
   // Google Gemini
-  // Existing rates retained pending complete verification.
+  // Google paid-tier text pricing.
   createModel(
     "gemini-3.1-pro-preview",
     "Gemini 3.1 Pro Preview",
@@ -208,24 +271,35 @@ export const models: ModelPricing[] = [
     {
       cacheStoragePricePerMillionPerHour: 4.5,
       cacheMode: "explicit",
+      contextPricing: [
+        {
+          inputTokenThreshold: 200_000,
+          inputPricePerMillion: 4,
+          outputPricePerMillion: 18,
+          cachedInputPricePerMillion: 0.4,
+        },
+      ],
       pricingNotes:
-        "Provisional baseline rates. Long-context pricing requires verification.",
+        "Paid-tier text pricing. Higher rates apply above 200,000 input tokens. Explicit cache storage charges are excluded from savings estimates.",
     },
-    ""
+    "2026-12-16"
   ),
 
   createModel(
-    "gemini-3.5-flash",
-    "Gemini 3.5 Flash",
+    "gemini-4-hydrogen",
+    "Gemini 4 Hydrogen",
     "google",
     "mid",
-    1.5, 9, 0.15, 0.5,
+    1.5, 7.5, 0.075, 0.5,
     allTasks,
     {
+      cacheMode: "automatic",
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 1_000_000,
       pricingNotes:
-        "Provisional entry. Model availability and pricing require verification.",
+        "Standard paid-tier pricing. Cache pricing changes on January 12, 2027.",
     },
-    ""
+    "2026-12-16"
   ),
 
   createModel(
@@ -236,10 +310,14 @@ export const models: ModelPricing[] = [
     0.25, 1.5, 0.025, 0.5,
     simpleTasks,
     {
+      cacheMode: "explicit",
+      cacheStoragePricePerMillionPerHour: 1,
+      maxInputTokens: 1_048_576,
+      maxOutputTokens: 65_536,
       pricingNotes:
-        "Provisional baseline rates pending verification.",
+        "Standard paid-tier text pricing. Maximum input is 1,048,576 tokens. Output pricing includes thinking tokens. Explicit cache storage charges are excluded from savings estimates.",
     },
-    ""
+    "2026-12-16"
   ),
 
   // Mistral

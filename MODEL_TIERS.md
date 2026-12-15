@@ -1,7 +1,7 @@
 
 # Model Quality Tiers
 
-Last reviewed: 2026-12-15
+Last policy update: 2026-12-16
 
 ## Purpose
 
@@ -61,27 +61,34 @@ Legend:
 - S: Small
 - X: Not currently recommended for this task
 
-The matrix below reflects the current catalogue
-defaults. It is a provisional recommendation policy,
-not a completed task-level benchmark evaluation.
+The matrix reflects the task-specific policy
+implemented in the model catalogue.
+
+Mid-tier models receive a conservative small-tier
+classification for supported coding and agentic tasks.
+
+This is an engineering decision intended to reduce
+overconfident recommendations for complex workloads.
+
+It is not a measured benchmark result.
 
 | Model | Chat | Extraction | Summary | Code | RAG | Agentic |
 |---|---|---|---|---|---|---|
 | GPT-6.3 Astra | F | F | F | F | F | F |
-| GPT-6.2 Sol | M | M | M | M | M | M |
+| GPT-6.2 Sol | M | M | M | S | M | S |
 | GPT-6 Luna | S | S | S | X | X | X |
 | Claude Fable 5.2 | F | F | F | F | F | F |
 | Claude Opus 5.5 | F | F | F | F | F | F |
-| Claude Sonnet 5.5 | M | M | M | M | M | M |
+| Claude Sonnet 5.5 | M | M | M | S | M | S |
 | Claude Haiku 5.5 | S | S | S | X | X | X |
 | Gemini 3.1 Pro Preview | F | F | F | F | F | F |
-| Gemini 3.5 Flash | M | M | M | M | M | M |
+| Gemini 4 Hydrogen | M | M | M | S | M | S |
 | Gemini 3.1 Flash-Lite | S | S | S | X | X | X |
 | Mistral Large 4 | F | F | F | F | F | F |
 | Mistral Small 4 | M | M | M | X | X | X |
 | Ministral 3 3B | S | S | S | X | X | X |
 | DeepSeek V4 Pro | F | F | F | F | F | F |
-| DeepSeek V4.1 Flash | M | M | M | M | M | M |
+| DeepSeek V4.1 Flash | M | M | M | S | M | S |
 | GLM-5.3 | F | F | F | F | F | F |
 | Qwen3.7 Plus | M | M | M | X | X | X |
 | Qwen3.5 9B | S | S | S | X | X | X |
@@ -160,10 +167,23 @@ has been evaluated against that benchmark.
 6. Compare eligible model costs.
 7. Present the recommended strategy and alternatives.
 
-The engine uses task-specific tiers when configured.
+Every supported task in the current catalogue has
+an explicit task-specific classification.
 
-Otherwise, it falls back to the general model tier
-and displays a warning.
+The engine uses these classifications when checking
+quality requirements and ranking alternatives.
+
+A general-tier fallback remains available for future
+catalogue entries without task-specific classifications.
+
+Recommendations display a warning explaining that
+quality classifications are engineering estimates
+and require validation on representative workloads.
+
+Automated tests verify classification coverage,
+unsupported task exclusion and quality eligibility.
+
+Tests do not establish real-world model quality.
 
 ## Routing Assumptions
 
@@ -192,13 +212,14 @@ Before replacing a production model:
 
 ## Known Limitations
 
-- The current classification matrix uses general
-  model tiers as its starting point.
+- Task-specific classifications are derived from
+  general model tiers and conservative policy rules.
+- Individual model benchmark evidence is incomplete.
 - Task-specific benchmark evidence is incomplete.
 - Benchmark performance does not guarantee equivalent
   performance on private production workloads.
 - Model versions and provider capabilities can change.
-- Google pricing verification remains incomplete.
+- Some provider pricing and eligibility rules require further confirmation.
 - DeepSeek currently has two first-party API entries
   in the application catalogue.
 - No independent production quality evaluation has
@@ -221,6 +242,10 @@ Recommendation logic:
 Pricing documentation:
 
     PRICING_SOURCES.md
+
+Quality policy tests:
+
+    tests/model-quality.test.ts
 
 Quality classifications must be reviewed whenever
 the model catalogue changes.

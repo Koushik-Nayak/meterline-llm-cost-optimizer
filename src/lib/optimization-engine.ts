@@ -237,7 +237,10 @@ function evaluateStrategy(
     }
 
     if (
-      model.maxContextTokens === undefined ||
+      (
+        model.maxContextTokens === undefined &&
+        model.maxInputTokens === undefined
+      ) ||
       model.maxOutputTokens === undefined
     ) {
       warnings.push(
@@ -249,7 +252,11 @@ function evaluateStrategy(
       model.taskTiers?.[line.taskType] === undefined
     ) {
       warnings.push(
-        `${model.name}: Quality uses a general model tier rather than task-specific evidence.`
+        `${model.name}: Quality uses a general model tier.`
+      );
+    } else {
+      warnings.push(
+        `${model.name}: Task quality is an engineering estimate. Validate against representative workloads before switching.`
       );
     }
   }

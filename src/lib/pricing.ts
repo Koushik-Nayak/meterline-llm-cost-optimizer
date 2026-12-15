@@ -51,6 +51,13 @@ export function supportsTokenLimits(
   model: ModelPricing,
   line: WorkloadLine
 ): boolean {
+  if (
+    model.maxInputTokens !== undefined &&
+    line.inputTokensPerRequest > model.maxInputTokens
+  ) {
+    return false;
+  }
+
   const totalTokens =
     line.inputTokensPerRequest +
     line.outputTokensPerRequest;

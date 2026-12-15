@@ -1,7 +1,7 @@
 
 # Pricing Sources
 
-Last reviewed: 2026-12-15
+Last catalogue update: 2026-12-16
 
 ## Overview
 
@@ -47,8 +47,19 @@ https://developers.openai.com/api/docs/pricing
 The catalogue uses standard short-context rates and
 30-minute cache-write pricing.
 
-Long-context pricing and cache eligibility thresholds
-require additional configuration.
+The configured minimum cacheable prefix is 1,024 tokens.
+
+For inputs above 272,000 tokens, the catalogue uses
+the following long-context rates:
+
+| Model | Input | Output | Cache read | Cache write |
+|---|---:|---:|---:|---:|
+| GPT-6.3 Astra | 16.00 | 80.00 | 0.80 | 20.00 |
+| GPT-6.2 Sol | 4.00 | 20.00 | 0.20 | 5.00 |
+| GPT-6 Luna | 0.20 | 1.00 | 0.02 | 0.25 |
+
+These rates and eligibility assumptions must be
+rechecked against the provider before production use.
 
 ### Anthropic
 
@@ -63,6 +74,9 @@ https://platform.claude.com/docs/en/about-claude/pricing
 | Claude Haiku 5.5 | 0.10 | 0.50 | 0.01 | 0.125 | 50% |
 
 Cache-write rates use five-minute retention.
+
+The configured minimum cacheable prefix is 512 tokens.
+Model-specific eligibility requires further confirmation.
 
 Claude Haiku 5.5 uses higher prices when the input
 exceeds 100,000 tokens:
@@ -84,19 +98,45 @@ https://ai.google.dev/gemini-api/docs/pricing
 | Model | Input | Output | Cache read | Batch configured |
 |---|---:|---:|---:|---:|
 | Gemini 3.1 Pro Preview | 2.00 | 12.00 | 0.20 | 50% |
-| Gemini 3.5 Flash | 1.50 | 9.00 | 0.15 | 50% |
+| Gemini 4 Hydrogen | 1.50 | 7.50 | 0.075 | 50% |
 | Gemini 3.1 Flash-Lite | 0.25 | 1.50 | 0.025 | 50% |
 
-Verification status: provisional.
+The Gemini entries are enabled for replacement
+recommendations in the current catalogue.
 
-These entries reflect the current development catalogue,
-not finalized pricing verification.
+Gemini 3.1 Pro uses higher rates above 200,000
+input tokens:
 
-The optimization engine excludes these models from
-replacement recommendations until verification is complete.
+| Input | Output | Cache read |
+|---:|---:|---:|
+| 4.00 | 18.00 | 0.40 |
 
-Explicit cache storage charges are not estimated without
-a defensible storage-duration assumption.
+Configured explicit cache storage rates:
+
+| Model | USD per million tokens per hour |
+|---|---:|
+| Gemini 3.1 Pro Preview | 4.50 |
+| Gemini 3.1 Flash-Lite | 1.00 |
+
+Explicit caching savings remain disabled because
+storage duration cannot be estimated reliably.
+
+Hydrogen caching savings remain disabled until its
+minimum cacheable prefix is configured.
+
+Flash-Lite has separate input and output limits:
+
+- Maximum input: 1,048,576 tokens.
+- Maximum output: 65,536 tokens.
+
+Model reference:
+https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite
+
+The application now validates separate input limits,
+output limits and combined context limits when known.
+
+Catalogue values require periodic provider verification.
+Passing automated tests does not verify external prices.
 
 ### Mistral
 
@@ -281,7 +321,7 @@ It also prevents unsupported cache and batch stacking.
 ## Known Limitations
 
 - Provider prices can change after the recorded date.
-- Google pricing remains provisional.
+- Some provider rates and eligibility rules require further confirmation.
 - Some context limits and cache thresholds are incomplete.
 - Storage-based cache costs require additional inputs.
 - Task-specific model quality evidence is incomplete.
@@ -312,6 +352,11 @@ Baseline and optimization calculations are implemented in:
 Automated pricing tests are maintained in:
 
     tests/pricing.test.ts
+    tests/cost-engine.test.ts
+    tests/optimization-engine.test.ts
+    tests/model-catalogue.test.ts
+    tests/token-limits.test.ts
+    tests/model-quality.test.ts
 
 When updating prices:
 
