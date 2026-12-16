@@ -102,6 +102,76 @@ does not recommend it for that workload.
 
 ### Reviewed Sources
 
+#### OpenAI Model Documentation
+
+https://developers.openai.com/api/docs/models
+
+Reviewed: 2026-12-16
+
+| Model | Published positioning | General tier |
+|---|---|---|
+| GPT-6.3 Astra | Flagship for complex reasoning and coding | Flagship |
+| GPT-6.2 Sol | Everyday work, coding and agents at scale | Mid |
+| GPT-6 Luna | Focused, cost-sensitive, high-volume tasks | Small |
+
+All three models have a published 1.05M context window
+and 128K maximum output. The provider also lists function
+calling, web search, file search and computer use.
+
+Task-level interpretation:
+
+- Astra: flagship coding and reasoning classifications
+  follow its published positioning. Flagship chat,
+  extraction, summarisation, RAG and agentic placements
+  are engineering judgments based on general capabilities.
+- Sol: mid-tier chat, extraction, summarisation and RAG
+  reflect its balanced general-purpose positioning.
+  Coding and agentic tasks use a stricter small-tier
+  policy until workload-specific quality is established.
+  This does not imply that Sol lacks coding capabilities.
+- Luna: small-tier chat, extraction and summarisation
+  reflect its focused high-volume positioning.
+  Complex tasks are excluded by conservative policy.
+
+#### Anthropic Model Documentation
+
+https://platform.claude.com/docs/en/about-claude/models/overview
+
+Reviewed: 2026-12-16
+
+| Model | Published positioning | General tier |
+|---|---|---|
+| Claude Fable 5.2 | Demanding reasoning and long-horizon agentic work | Flagship |
+| Claude Opus 5.5 | Long-running agentic coding and knowledge work | Flagship |
+| Claude Sonnet 5.5 | Balance of speed and intelligence | Mid |
+| Claude Haiku 5.5 | High-volume classification, extraction and routing | Small |
+
+All four models have a published 1M context window
+and 128K maximum output. Current Claude models
+support text output, vision and tool use.
+
+Task-level interpretation:
+
+- Fable: flagship agentic classification follows its
+  published positioning. Other flagship placements
+  are engineering judgments based on general capabilities.
+- Opus: flagship coding and agentic classifications
+  follow its published positioning. Other flagship
+  placements reflect its knowledge-work capabilities
+  and engineering judgment.
+- Sonnet: mid-tier routine tasks reflect its balanced
+  positioning. Coding and agentic tasks use a stricter
+  small-tier policy pending workload-specific evaluation.
+- Haiku: small-tier extraction follows its published
+  positioning. Chat and summarisation are conservative
+  engineering estimates for focused workloads.
+  Complex tasks are excluded by policy.
+
+Provider positioning supports relative model selection.
+It does not establish measured quality equivalence
+across all six workload categories.
+
+
 #### Mistral Model Documentation
 
 https://docs.mistral.ai/models
@@ -149,6 +219,119 @@ accuracy and multi-step agent workloads.
 Its flagship classification is based on provider
 positioning. Individual task classifications remain
 engineering estimates pending benchmark validation.
+
+#### Google Gemini Model Documentation
+
+https://ai.google.dev/gemini-api/docs/models
+
+Reviewed: 2026-12-16
+
+| Model | Published positioning | Application tier |
+|---|---|---|
+| Gemini 4 Carbon | Advanced reasoning and software engineering | Flagship |
+| Gemini 3.1 Pro Preview | Listed Gemini 3 API endpoint | Flagship |
+| Gemini 4 Hydrogen | Efficient coding and agentic workflows | Mid |
+| Gemini 3.1 Flash-Lite | Cost-efficient high-performance model | Small |
+
+Carbon's coding classification is supported by its
+published software engineering positioning.
+
+Hydrogen supports coding and agentic workflows.
+The application applies a stricter quality policy
+to these tasks pending workload-specific evaluation.
+
+Flash-Lite is positioned as a cost-efficient model.
+Its small-tier classification is an application
+policy, not a claim of inferior benchmark performance.
+
+The reviewed catalogue confirms the Pro Preview
+endpoint but does not establish its task-level quality.
+Its flagship placement remains provisional.
+
+Carbon and Hydrogen list a 1M context window and
+64K / 1M output limits. The application conservatively
+uses 64K output for ordinary workload estimates.
+
+#### Mistral Model-Specific Evidence
+
+https://docs.mistral.ai/models
+
+Reviewed: 2026-12-16
+
+| Model | Published positioning | Application tier |
+|---|---|---|
+| Mistral Large 4 | Advanced agentic coding | Flagship |
+| Mistral Small 4 | Efficient instruction following, reasoning and coding | Mid |
+| Ministral 3 3B | Compact and efficient text and vision model | Small |
+
+Large 4's coding and agentic placements follow
+the provider's published positioning.
+
+Small 4 supports coding and reasoning, but the
+application currently excludes complex workloads
+from its recommendations as a conservative policy.
+
+Ministral 3 3B is positioned as a compact model.
+Its routine-task classifications are engineering
+estimates based on its intended use.
+
+The overview does not establish individual context
+limits, output limits or task benchmark scores.
+
+#### DeepSeek Model Documentation
+
+https://api-docs.deepseek.com/quick_start/pricing/
+
+https://api-docs.deepseek.com/news/news261214/
+
+Reviewed: 2026-12-16
+
+| Model | Published capabilities | Application tier |
+|---|---|---|
+| DeepSeek V4 Pro | Thinking, JSON output and tool calling | Flagship |
+| DeepSeek V4.1 Flash | Thinking, JSON output, vision and agentic workflows | Mid |
+
+Both models list a 1M context window and maximum
+output of 384K tokens.
+
+The Flash model's current version is
+DeepSeek-V4.1-Flash-1214.
+
+JSON output supports extraction use cases.
+Tool calling and thinking capabilities support
+agentic use cases. These capabilities do not
+independently establish task-specific quality tiers.
+
+The application retains conservative classifications
+for Flash coding and agentic workloads.
+
+Only two distinct first-party language models are
+listed in the reviewed pricing documentation.
+
+Older Flash aliases route to the current model.
+They are not counted as independent models.
+
+#### Together AI Hosted Model Evidence
+
+https://www.together.ai/pricing
+
+Reviewed: 2026-12-16
+
+| Model | Published serverless availability | Application tier |
+|---|---|---|
+| GLM-5.3 | Listed | Flagship |
+| Qwen3.7 Plus | Listed | Mid |
+| Qwen3.5 9B | Listed | Small |
+
+The official pricing table confirms availability
+and standard serverless token prices.
+
+It does not establish task-specific model quality.
+
+The current classifications remain provisional
+engineering estimates. Model-specific capability
+documentation and benchmark results are required
+for stronger quality validation.
 
 ## Additional Evidence References
 

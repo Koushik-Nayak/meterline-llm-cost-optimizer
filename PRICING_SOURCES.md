@@ -424,3 +424,90 @@ When updating prices:
 
 Model quality classifications are maintained separately
 in MODEL_TIERS.md.
+
+## Verified Model Token Limits
+
+Reviewed: 2026-12-16
+
+| Model | Context window | Maximum output |
+|---|---:|---:|
+| GPT-6.3 Astra | 1,050,000 | 128,000 |
+| GPT-6.2 Sol | 1,050,000 | 128,000 |
+| GPT-6 Luna | 1,050,000 | 128,000 |
+| Claude Fable 5.2 | 1,000,000 | 128,000 |
+| Claude Opus 5.5 | 1,000,000 | 128,000 |
+| Claude Sonnet 5.5 | 1,000,000 | 128,000 |
+| Claude Haiku 5.5 | 1,000,000 | 128,000 |
+
+Official sources:
+
+- https://developers.openai.com/api/docs/models
+- https://platform.claude.com/docs/en/about-claude/models/overview
+
+The catalogue uses the published rounded token limits.
+The engine checks combined input and output against
+the context window and checks maximum output separately.
+
+These specifications do not independently verify
+cache pricing, cache eligibility or batch discounts.
+
+## Additional Provider Verification
+
+Reviewed: 2026-12-16
+
+### Google
+
+Source: https://ai.google.dev/gemini-api/docs/models
+
+Gemini 4 Carbon and Hydrogen list a 1M context
+window and 64K / 1M maximum output.
+
+The application uses a conservative 64,000-token
+output limit for ordinary workloads until the
+conditions for extended output are established.
+
+### DeepSeek
+
+Source: https://api-docs.deepseek.com/quick_start/pricing/
+
+| Model | Peak input | Peak output | Peak cached input |
+|---|---:|---:|---:|
+| DeepSeek V4 Pro | $1.32 | $3.96 | $0.044 |
+| DeepSeek V4.1 Flash | $0.30 | $1.20 | $0.006 |
+
+Prices are USD per million tokens.
+
+Both models list a 1M context window and 384K
+maximum output.
+
+Off-peak prices are 50% lower. The calculator uses
+peak prices because workload timing is not collected.
+
+Legacy Flash aliases are excluded because they
+route to the same underlying model.
+
+### Together AI
+
+Source: https://www.together.ai/pricing
+
+| Model | Input | Output | Cached input |
+|---|---:|---:|---:|
+| GLM-5.3 | $1.26 | $3.96 | $0.234 |
+| Qwen3.7 Plus | $0.32 | $1.28 | Not listed |
+| Qwen3.5 9B | $0.17 | $0.25 | Not listed |
+
+Prices are USD per million tokens using standard
+serverless inference rather than dedicated or
+geo-pinned pricing.
+
+Cache and batch savings remain disabled where
+eligibility requirements have not been verified.
+
+### Remaining verification
+
+The reviewed Google and Mistral model overview
+pages do not independently confirm their token
+prices or every caching and batching condition.
+
+Further pricing and capability verification
+is required before final submission.

@@ -74,3 +74,33 @@ describe("Model token limits", () => {
     ).toBe(false);
   });
 });
+
+
+describe("Published catalogue token limits", () => {
+  const specifications = [
+    ["gpt-6.3-astra", 1_050_000, 128_000],
+    ["gpt-6.2-sol", 1_050_000, 128_000],
+    ["gpt-6-luna", 1_050_000, 128_000],
+    ["claude-fable-5-2", 1_000_000, 128_000],
+    ["claude-opus-5-5", 1_000_000, 128_000],
+    ["claude-sonnet-5-5", 1_000_000, 128_000],
+    ["claude-haiku-5-5", 1_000_000, 128_000],
+    ["gemini-4-carbon", 1_000_000, 64_000],
+    ["gemini-4-hydrogen", 1_000_000, 64_000],
+  ] as const;
+
+  it.each(specifications)(
+    "preserves configured limits for %s",
+    async (modelId, context, output) => {
+      const { getModelById } = await import(
+        "../src/data/models"
+      );
+
+      const model = getModelById(modelId);
+
+      expect(model).toBeDefined();
+      expect(model?.maxContextTokens).toBe(context);
+      expect(model?.maxOutputTokens).toBe(output);
+    }
+  );
+});

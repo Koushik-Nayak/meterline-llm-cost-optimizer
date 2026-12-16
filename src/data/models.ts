@@ -118,6 +118,8 @@ export const models: ModelPricing[] = [
     8, 40, 0.4, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_050_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 1_024,
       cacheMode: "automatic",
       cacheWritePricePerMillion: 10,
@@ -143,6 +145,8 @@ export const models: ModelPricing[] = [
     2, 10, 0.1, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_050_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 1_024,
       cacheMode: "automatic",
       cacheWritePricePerMillion: 2.5,
@@ -168,6 +172,8 @@ export const models: ModelPricing[] = [
     0.1, 0.5, 0.01, 0.5,
     simpleTasks,
     {
+      maxContextTokens: 1_050_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 1_024,
       cacheMode: "automatic",
       cacheWritePricePerMillion: 0.125,
@@ -194,6 +200,8 @@ export const models: ModelPricing[] = [
     8, 40, 0.2, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 10,
       cacheMode: "explicit",
@@ -210,6 +218,8 @@ export const models: ModelPricing[] = [
     4, 20, 0.2, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 5,
       cacheMode: "explicit",
@@ -226,6 +236,8 @@ export const models: ModelPricing[] = [
     2, 10, 0.1, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 2.5,
       cacheMode: "explicit",
@@ -242,6 +254,8 @@ export const models: ModelPricing[] = [
     0.1, 0.5, 0.01, 0.5,
     simpleTasks,
     {
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 128_000,
       minimumCacheableTokens: 512,
       cacheWritePricePerMillion: 0.125,
       cacheMode: "explicit",
@@ -271,6 +285,8 @@ export const models: ModelPricing[] = [
     {
       minimumCacheableTokens: 4_096,
       cacheMode: "automatic",
+      maxContextTokens: 1_000_000,
+      maxOutputTokens: 64_000,
       pricingNotes:
         "Standard paid-tier text pricing. Implicit caching only. Cache pricing changes on January 12, 2027.",
     },
@@ -312,7 +328,7 @@ export const models: ModelPricing[] = [
       minimumCacheableTokens: 4_096,
       cacheMode: "automatic",
       maxContextTokens: 1_000_000,
-      maxOutputTokens: 1_000_000,
+      maxOutputTokens: 64_000,
       pricingNotes:
         "Standard paid-tier pricing. Cache pricing changes on January 12, 2027.",
     },
