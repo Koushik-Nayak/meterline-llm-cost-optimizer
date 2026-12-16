@@ -416,8 +416,9 @@ export const models: ModelPricing[] = [
       maxContextTokens: 1_000_000,
       maxOutputTokens: 384_000,
       pricingNotes:
-        "Peak-hour pricing. Off-peak token rates are 50% lower.",
-    }
+        "Peak-hour pricing. Model version: V4-Pro-0813. Off-peak rates are 50% lower. Automatic prefix caching is supported, but savings are excluded pending minimum prefix verification.",
+    },
+    "2026-12-17"
   ),
 
   createModel(
@@ -432,8 +433,9 @@ export const models: ModelPricing[] = [
       maxContextTokens: 1_000_000,
       maxOutputTokens: 384_000,
       pricingNotes:
-        "Peak-hour pricing. API alias currently serves V4.1-Flash-1214.",
-    }
+        "Peak-hour pricing. API ID deepseek-flash serves V4.1-Flash-1214. Off-peak rates are 50% lower. Automatic prefix caching is supported, but savings are excluded pending minimum prefix verification.",
+    },
+    "2026-12-17"
   ),
 
   // Hosted open-weight models

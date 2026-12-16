@@ -303,33 +303,90 @@ Checked: 2026-12-16.
 
 ### DeepSeek
 
-Source:
+Official pricing:
 https://api-docs.deepseek.com/quick_start/pricing/
 
-| Model | Input | Output | Cache read |
+Official context caching:
+https://api-docs.deepseek.com/guides/kv_cache/
+
+| Model | Peak input | Peak output | Peak cache read |
 |---|---:|---:|---:|
 | DeepSeek V4 Pro | 1.32 | 3.96 | 0.044 |
 | DeepSeek V4.1 Flash | 0.30 | 1.20 | 0.006 |
 
-Peak-hour rates are used as a conservative baseline.
+| Model | Off-peak input | Off-peak output | Off-peak cache read |
+|---|---:|---:|---:|
+| DeepSeek V4 Pro | 0.66 | 1.98 | 0.022 |
+| DeepSeek V4.1 Flash | 0.15 | 0.60 | 0.003 |
 
-Off-peak rates are 50% lower, but time-based discounts
-are not included in the current savings calculation.
+All prices are USD per million tokens.
 
-The provider documents a context length of one million
-tokens and a maximum output length of 384,000 tokens.
+Peak hours are 01:00-04:00 and 06:00-10:00 UTC
+on weekdays, excluding Chinese public holidays.
+
+All other hours receive the 50% off-peak discount.
+
+Peak rates remain the conservative baseline because
+the application does not collect workload schedules.
+
+Off-peak pricing is not a batch discount.
+Batch savings remain disabled.
+
+#### Model specifications
+
+| API model ID | Model version | Context | Maximum output |
+|---|---|---:|---:|
+| deepseek-v4-pro | V4-Pro-0813 | 1,000,000 | 384,000 |
+| deepseek-flash | V4.1-Flash-1214 | 1,000,000 | 384,000 |
+
+Both models support thinking, JSON output and tool calls.
+Flash also supports vision.
+
+#### Context caching
+
+Automatic disk-based context caching is enabled
+by default for all API users.
+
+A cache hit requires a complete match against a
+previously persisted prefix unit.
+
+Prefix units may be created at request boundaries,
+through common-prefix detection or at fixed token
+intervals for long inputs and outputs.
+
+Cache construction takes seconds. Unused cache entries
+are typically cleared within hours to days.
+
+Actual cache usage can be measured through:
+
+- prompt_cache_hit_tokens
+- prompt_cache_miss_tokens
+
+The reviewed documentation does not publish a numerical
+minimum prefix length or fixed interval size.
+
+Cached-input prices are recorded, but the current
+engine conservatively excludes DeepSeek cache savings
+until minimum eligibility can be established.
+
+This may underestimate potential savings.
 
 #### Model availability exception
 
-The official first-party API currently lists two
-distinct models.
+The official first-party API lists two distinct models.
 
-Older Flash aliases resolve to the same underlying model.
+Legacy Flash and Flash Vision aliases resolve to
+the same V4.1-Flash-1214 model.
 
-A third distinct model has not been fabricated to satisfy
-the three-tier catalogue requirement.
+A third distinct model has not been fabricated to
+satisfy the three-tier catalogue requirement.
 
 This remains an assignment coverage limitation.
+
+Search, fetch, OCR, speech and other non-token
+service charges are outside the calculation scope.
+
+Checked: 2026-12-17.
 
 ### Hosted Open-Weight Models
 
