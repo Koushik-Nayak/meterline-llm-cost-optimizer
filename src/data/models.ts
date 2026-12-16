@@ -447,22 +447,36 @@ export const models: ModelPricing[] = [
     1.26, 3.96, 0.234, 0,
     allTasks,
     {
+      cacheMode: "automatic",
+      maxContextTokens: 1_048_575,
       pricingNotes:
-        "Published serverless rates. Batch savings disabled pending verification.",
-    }
+        "Standard serverless rates. Automatic caching without a separate write surcharge. Minimum cacheable prefix is unspecified. No batch discount.",
+    },
+    "2026-12-17"
   ),
 
   createModel(
-    "together-qwen3.7-plus",
-    "Qwen3.7 Plus (Together AI)",
+    "together-glm-5.3-flash",
+    "GLM-5.3 Flash (Together AI)",
     "open-weight",
     "mid",
-    0.32, 1.28, null, 0,
-    simpleTasks,
+    0.15, 0.50, 0.03, 0,
+    allTasks,
     {
+      cacheMode: "automatic",
+      maxContextTokens: 1_048_575,
+      taskTiers: {
+        chat: "mid",
+        "classification-extraction": "mid",
+        summarization: "mid",
+        "code-generation": "small",
+        "rag-qa": "mid",
+        "agentic-multi-step": "mid",
+      },
       pricingNotes:
-        "Published serverless token rates.",
-    }
+        "Recommended for function calling and high-volume workloads. Minimum cacheable prefix is unspecified. No batch discount.",
+    },
+    "2026-12-17"
   ),
 
   createModel(
@@ -473,9 +487,12 @@ export const models: ModelPricing[] = [
     0.17, 0.25, null, 0,
     simpleTasks,
     {
+      cacheMode: "unsupported",
+      maxContextTokens: 262_144,
       pricingNotes:
-        "Published serverless token rates.",
-    }
+        "Recommended for small and fast workloads. No discounted cached input rate or batch discount.",
+    },
+    "2026-12-17"
   ),
 ];
 

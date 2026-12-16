@@ -5,7 +5,7 @@
 TokenPilot uses Vitest to test deterministic calculations,
 input validation, security helpers and business rules.
 
-As of December 16, 2026, the project has 173 passing
+As of December 16, 2026, the project has 189 passing
 automated tests across 11 test files.
 
 ## Running the tests
@@ -48,7 +48,7 @@ Run lint and TypeScript verification:
 | tests/lead-service.test.ts | 20 | Lead storage, duplicate protection, email failures and eligibility |
 | tests/savings-policy.test.ts | 13 | Savings thresholds and overlapping recommendation conditions |
 | tests/deepseek-pricing.test.ts | 8 | Peak pricing, cache eligibility, batch restrictions and token limits |
-| Total | 173 | |
+| Total | 189 | |
 
 ## Cost engine coverage
 
@@ -130,3 +130,27 @@ and executes the Vitest suite.
 
 The latest submission commit should have a successful
 CI run.
+
+
+## Together AI Pricing Regression Tests
+
+File: `tests/together-pricing.test.ts`
+
+Total: 16 tests.
+
+Coverage:
+
+- Published token prices for all three models.
+- Exact context-window boundaries.
+- Unknown minimum cacheable prefix lengths.
+- Models without published cached input prices.
+- Exclusion of unsupported batch discounts.
+- Three distinct hosted model quality tiers.
+- Explicit handling of the removed Qwen3.7 Plus model.
+- Mid-tier agentic workload eligibility.
+- Conservative coding quality classification.
+
+These tests verify the deterministic implementation
+against the reviewed pricing configuration and
+recommendation policy. They do not measure actual
+model quality or production cache hit rates.
