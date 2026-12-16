@@ -396,7 +396,7 @@ https://www.together.ai/pricing
 | Model | Input | Output | Cache read |
 |---|---:|---:|---:|
 | GLM-5.3 | 1.26 | 3.96 | 0.234 |
-| Qwen3.7 Plus | 0.32 | 1.28 | - |
+| GLM-5.3 Flash | 0.15 | 0.50 | 0.03 |
 | Qwen3.5 9B | 0.17 | 0.25 | - |
 
 Together AI serverless inference prices are used.
@@ -658,7 +658,7 @@ Source: https://www.together.ai/pricing
 | Model | Input | Output | Cached input |
 |---|---:|---:|---:|
 | GLM-5.3 | $1.26 | $3.96 | $0.234 |
-| Qwen3.7 Plus | $0.32 | $1.28 | Not listed |
+| GLM-5.3 Flash | $0.15 | $0.50 | $0.03 |
 | Qwen3.5 9B | $0.17 | $0.25 | Not listed |
 
 Prices are USD per million tokens using standard
@@ -676,3 +676,73 @@ prices or every caching and batching condition.
 
 Further pricing and capability verification
 is required before final submission.
+
+
+## Together AI Final Pricing Review
+
+Reviewed: 2026-12-17
+
+Official sources:
+
+- https://www.together.ai/pricing
+- https://docs.together.ai/docs/serverless/models.md
+- https://docs.together.ai/docs/inference/chat/prompt-caching.md
+- https://docs.together.ai/docs/inference/batch/overview.md
+- https://docs.together.ai/docs/glm-5.3-quickstart.md
+
+All prices are USD per million tokens.
+
+| Model | Input | Output | Cached input | Context |
+|---|---:|---:|---:|---:|
+| GLM-5.3 | 1.26 | 3.96 | 0.234 | 1,048,575 |
+| GLM-5.3 Flash | 0.15 | 0.50 | 0.03 | 1,048,575 |
+| Qwen3.5 9B | 0.17 | 0.25 | Not listed | 262,144 |
+
+API model identifiers:
+
+- zai-org/GLM-5.3
+- zai-org/GLM-5.3-Flash
+- Qwen/Qwen3.5-9B
+
+Separate maximum output limits remain unverified.
+
+### Model replacement
+
+Qwen3.7 Plus was listed on the pricing page but absent
+from the reviewed serverless model catalogue.
+
+GLM-5.3 Flash replaces it because its availability,
+pricing and capabilities are better documented.
+
+Existing workloads using the removed model require
+explicit model reselection.
+
+### Prompt caching
+
+Caching is automatic, with no separate cache write
+surcharge. Cache retention is approximately one hour
+on a best-effort basis.
+
+Minimum cacheable prefix lengths and cache granularity
+vary by model and are not specified.
+
+The calculator records published cached input prices
+but excludes caching savings when eligibility cannot
+be reliably established.
+
+Models without a cached input price receive no
+cached-token billing discount.
+
+Stable prompt_cache_key values may improve cache reuse
+but do not guarantee cache hits.
+
+### Batch inference
+
+The documented 50% discount applies only to selected
+audio models. The three selected text models receive
+no batch discount.
+
+The 24-hour completion window is a best-effort target.
+
+Dedicated inference, geo-pinned inference and provisioned
+throughput are outside the calculation scope.

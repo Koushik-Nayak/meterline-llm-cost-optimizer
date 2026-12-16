@@ -91,7 +91,7 @@ It is not a measured benchmark result.
 | DeepSeek V4 Pro | F | F | F | F | F | F |
 | DeepSeek V4.1 Flash | M | M | M | S | M | S |
 | GLM-5.3 | F | F | F | F | F | F |
-| Qwen3.7 Plus | M | M | M | X | X | X |
+| GLM-5.3 Flash | M | M | M | S | M | M |
 | Qwen3.5 9B | S | S | S | X | X | X |
 
 An X does not mean a model is technically incapable
@@ -320,7 +320,7 @@ Reviewed: 2026-12-16
 | Model | Published serverless availability | Application tier |
 |---|---|---|
 | GLM-5.3 | Listed | Flagship |
-| Qwen3.7 Plus | Listed | Mid |
+| GLM-5.3 Flash | Listed | Mid |
 | Qwen3.5 9B | Listed | Small |
 
 The official pricing table confirms availability
@@ -471,3 +471,56 @@ but do not establish equivalent task-specific accuracy.
 
 The current conservative task eligibility rules remain
 unchanged until stronger task-level evidence is available.
+
+
+## Together AI Individual Model Review
+
+Reviewed: 2026-12-17
+
+Official references:
+
+- https://docs.together.ai/docs/serverless/models.md
+- https://docs.together.ai/docs/inference/recommended-models.md
+- https://docs.together.ai/docs/glm-5.3-quickstart.md
+
+### GLM-5.3
+
+Together recommends this model for coding agents and
+lists it as an alternative for chat and reasoning.
+
+Its documented long-horizon coding, function calling,
+structured outputs and agentic capabilities support
+its flagship coding and agentic classifications.
+
+Other flagship task classifications remain engineering
+estimates rather than measured benchmark results.
+
+### GLM-5.3 Flash
+
+Together recommends this model for function calling
+and lists it as a mid-size general-purpose alternative.
+
+Chat, classification, summarisation, RAG and agentic
+tasks receive mid-tier engineering classifications.
+
+Coding receives a conservative small-tier classification.
+
+Function calling supports agentic use but does not
+establish quality across every multi-step workload.
+
+### Qwen3.5 9B
+
+Together recommends this model for small and fast
+workloads.
+
+Structured output support provides evidence for routine
+extraction use cases.
+
+Chat, classification and summarisation retain small-tier
+engineering classifications.
+
+Coding, RAG and agentic recommendations remain excluded
+under the current conservative policy.
+
+These classifications are recommendation policies,
+not independently measured quality guarantees.
