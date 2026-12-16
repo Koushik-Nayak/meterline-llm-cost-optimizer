@@ -75,8 +75,13 @@ https://platform.claude.com/docs/en/about-claude/pricing
 
 Cache-write rates use five-minute retention.
 
-The configured minimum cacheable prefix is 512 tokens.
-Model-specific eligibility requires further confirmation.
+The minimum cacheable prefix is 512 tokens for all
+four configured Claude models.
+
+Official prompt caching documentation:
+https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+
+Checked: 2026-12-16.
 
 Claude Haiku 5.5 uses higher prices when the input
 exceeds 100,000 tokens:
@@ -160,8 +165,16 @@ https://docs.mistral.ai/inference/pricing
 
 Standard global inference rates are used.
 
-Batch savings are disabled in the current catalogue
-pending model-specific eligibility verification.
+Mistral batch processing provides a 50% discount
+and is available across all models.
+
+The catalogue enables this discount for all three
+Mistral models.
+
+Official batch documentation:
+https://docs.mistral.ai/inference/batch-processing
+
+Checked: 2026-12-16.
 
 ### DeepSeek
 

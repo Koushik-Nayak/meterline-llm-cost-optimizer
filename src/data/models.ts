@@ -341,11 +341,11 @@ export const models: ModelPricing[] = [
     "Mistral Large 4",
     "mistral",
     "flagship",
-    0.7, 2.1, 0.07, 0,
+    0.7, 2.1, 0.07, 0.5,
     allTasks,
     {
       pricingNotes:
-        "Standard global inference rates. Batch savings disabled pending eligibility verification.",
+        "Standard global inference rates. Batch API supports a 50% discount.",
     }
   ),
 
@@ -354,7 +354,7 @@ export const models: ModelPricing[] = [
     "Mistral Small 4",
     "mistral",
     "mid",
-    0.15, 0.6, null, 0,
+    0.15, 0.6, null, 0.5,
     simpleTasks,
     {
       cacheMode: "unsupported",
@@ -368,7 +368,7 @@ export const models: ModelPricing[] = [
     "Ministral 3 3B",
     "mistral",
     "small",
-    0.1, 0.1, null, 0,
+    0.1, 0.1, null, 0.5,
     simpleTasks,
     {
       cacheMode: "unsupported",

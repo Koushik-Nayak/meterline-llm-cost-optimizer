@@ -214,12 +214,17 @@ describe("Optimization regression tests", () => {
       batchShare: 1,
     });
 
-    expect(result.strategy).toBe("keep");
-    expect(result.savings.batch).toBeGreaterThan(0);
-    expect(result.savings.caching).toBe(0);
+    expect(result.strategy).toBe("downgrade");
+    expect(result.recommendedModel).toBe("Ministral 3 3B");
 
-    expect(result.optimizedMonthlyCost)
-      .toBeCloseTo(result.currentMonthlyCost * 0.5);
+    expect(result.currentMonthlyCost).toBeCloseTo(65);
+    expect(result.savings.downgrade).toBeCloseTo(20);
+    expect(result.savings.batch).toBeCloseTo(22.5);
+    expect(result.savings.caching).toBe(0);
+    expect(result.savings.routing).toBe(0);
+
+    expect(result.optimizedMonthlyCost).toBeCloseTo(22.5);
+    expect(result.monthlySavings).toBeCloseTo(42.5);
   });
 
   it("applies eligible caching without batch traffic", () => {
