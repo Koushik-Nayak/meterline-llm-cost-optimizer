@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "Email delivery is temporarily unavailable.",
+        error: "Lead capture is temporarily unavailable.",
       },
       { status: 503 }
     );
@@ -63,18 +63,31 @@ export async function POST(request: Request) {
     }
 
     const result = await createLead(validated.data);
+    const purpose = validated.data.purpose;
+
+    let message: string;
+
+    if (purpose === "meterline-call") {
+      message = result.duplicate
+        ? "A consultation request already exists."
+        : "Your consultation request has been saved.";
+    } else if (purpose === "price-drop") {
+      message = result.duplicate
+        ? "You have already signed up for this report."
+        : "Your price-drop preference has been saved.";
+    } else {
+      message = result.duplicate
+        ? "A report email has already been requested."
+        : result.emailSent
+          ? "Your report email was accepted for delivery."
+          : "Your details were saved, but email sending failed.";
+    }
 
     return NextResponse.json(
       {
         success: true,
         data: result,
-        message: result.duplicate
-          ? result.emailSent
-            ? "A report email has already been sent to this address."
-            : "A report email has already been requested. No additional email was sent."
-          : result.emailSent
-            ? "Your report email was accepted for delivery."
-            : "Your details were saved, but email sending failed.",
+        message,
       },
       {
         status: result.duplicate ? 200 : 201,
@@ -94,17 +107,26 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      error instanceof Error &&
-      error.message === "REPORT_NOT_FOUND"
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Report not found.",
-        },
-        { status: 404 }
-      );
+    if (error instanceof Error) {
+      if (error.message === "REPORT_NOT_FOUND") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Report not found.",
+          },
+          { status: 404 }
+        );
+      }
+
+      if (error.message === "LEAD_PURPOSE_NOT_ELIGIBLE") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "This option is not available for your savings report.",
+          },
+          { status: 400 }
+        );
+      }
     }
 
     console.error("Lead capture request failed.");

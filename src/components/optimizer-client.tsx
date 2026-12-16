@@ -229,6 +229,7 @@ export default function OptimizerClient() {
                     <ShareReport
                       key={analysisVersion}
                       workload={analyzedWorkload}
+                      monthlySavings={result.monthlySavings}
                     />
                   )}
                 </div>

@@ -232,3 +232,164 @@ describe("Lead submission protection", () => {
     });
   });
 });
+
+describe("Lead purpose eligibility", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+
+    process.env.APP_URL = "http://localhost:3000";
+
+    mocks.from.mockReturnValue({
+      insert: mocks.insert,
+      select: mocks.select,
+      update: mocks.update,
+    });
+
+    mocks.insert.mockReturnValue({
+      select: mocks.select,
+    });
+
+    mocks.select.mockReturnValue({
+      single: mocks.single,
+      eq: mocks.eq,
+    });
+
+    mocks.eq.mockReturnValue({
+      eq: mocks.eq,
+      single: mocks.single,
+    });
+
+    mocks.update.mockReturnValue({
+      eq: vi.fn().mockResolvedValue({
+        error: null,
+      }),
+    });
+
+    mocks.single.mockResolvedValue({
+      data: { id: leadId },
+      error: null,
+    });
+
+    mocks.sendReportEmail.mockResolvedValue(undefined);
+  });
+
+  function setSavings(monthlySavings: number) {
+    mocks.getReport.mockResolvedValue({
+      id: reportId,
+      result: {
+        monthlySavings,
+        annualSavings: monthlySavings * 12,
+      },
+    });
+  }
+
+  it("accepts consultation requests above $1000", async () => {
+    setSavings(1500);
+
+    await createLead({
+      ...input,
+      purpose: "meterline-call",
+    });
+
+    expect(mocks.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purpose: "meterline-call",
+      })
+    );
+  });
+
+  it.each([0, 999, 1000])(
+    "rejects consultation requests at $%s savings",
+    async (savings) => {
+      setSavings(savings);
+
+      await expect(
+        createLead({
+          ...input,
+          purpose: "meterline-call",
+        })
+      ).rejects.toThrow("LEAD_PURPOSE_NOT_ELIGIBLE");
+
+      expect(mocks.insert).not.toHaveBeenCalled();
+      expect(mocks.sendReportEmail).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([0, 49.99])(
+    "accepts price-drop signups at $%s savings",
+    async (savings) => {
+      setSavings(savings);
+
+      await createLead({
+        ...input,
+        purpose: "price-drop",
+      });
+
+      expect(mocks.insert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          purpose: "price-drop",
+        })
+      );
+    }
+  );
+
+  it.each([50, 1000])(
+    "rejects price-drop signups at $%s savings",
+    async (savings) => {
+      setSavings(savings);
+
+      await expect(
+        createLead({
+          ...input,
+          purpose: "price-drop",
+        })
+      ).rejects.toThrow("LEAD_PURPOSE_NOT_ELIGIBLE");
+
+      expect(mocks.insert).not.toHaveBeenCalled();
+      expect(mocks.sendReportEmail).not.toHaveBeenCalled();
+    }
+  );
+
+  it("defaults existing submissions to report purpose", async () => {
+    setSavings(100);
+
+    await createLead(input);
+
+    expect(mocks.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purpose: "report",
+      })
+    );
+  });
+
+  it("checks duplicates using the requested purpose", async () => {
+    setSavings(1500);
+
+    mocks.single
+      .mockResolvedValueOnce({
+        data: null,
+        error: { code: "23505" },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          id: leadId,
+          email_status: "sent",
+        },
+        error: null,
+      });
+
+    const result = await createLead({
+      ...input,
+      purpose: "meterline-call",
+    });
+
+    expect(result.duplicate).toBe(true);
+
+    expect(mocks.eq).toHaveBeenCalledWith(
+      "purpose",
+      "meterline-call"
+    );
+
+    expect(mocks.sendReportEmail).not.toHaveBeenCalled();
+  });
+});

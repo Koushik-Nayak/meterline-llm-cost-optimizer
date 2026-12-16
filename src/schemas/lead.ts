@@ -10,6 +10,14 @@ export const monthlySpendBands = [
   "not-sure",
 ] as const;
 
+export const leadPurposes = [
+  "report",
+  "meterline-call",
+  "price-drop",
+] as const;
+
+export type LeadPurpose = (typeof leadPurposes)[number];
+
 export const leadSchema = z
   .object({
     reportId: z.uuid(),
@@ -21,22 +29,14 @@ export const leadSchema = z
       .email("Enter a valid email address.")
       .transform((email) => email.toLowerCase()),
 
-    company: z
-      .string()
-      .trim()
-      .max(150)
-      .optional(),
+    company: z.string().trim().max(150).optional(),
 
-    role: z
-      .string()
-      .trim()
-      .max(150)
-      .optional(),
+    role: z.string().trim().max(150).optional(),
 
-    monthlySpendBand: z
-      .enum(monthlySpendBands)
-      .optional(),
+    monthlySpendBand: z.enum(monthlySpendBands).optional(),
+
+    purpose: z.enum(leadPurposes).default("report"),
   })
   .strict();
 
-export type LeadInput = z.infer<typeof leadSchema>;
+export type LeadInput = z.input<typeof leadSchema>;

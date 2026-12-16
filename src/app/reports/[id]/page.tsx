@@ -1,3 +1,4 @@
+import SharedReportAction from "@/components/shared-report-action";
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -140,6 +141,11 @@ export default async function ReportPage({
         </section>
 
         <ResultsDashboard result={report.result} />
+
+        <SharedReportAction
+          reportId={report.id}
+          monthlySavings={report.result.monthlySavings}
+        />
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-slate-900">

@@ -19,11 +19,26 @@ export async function createLead(
   const lead = leadSchema.parse(input);
 
   const email = lead.email.trim().toLowerCase();
-
   const report = await getReport(lead.reportId);
 
   if (!report) {
     throw new Error("REPORT_NOT_FOUND");
+  }
+
+  const monthlySavings = report.result.monthlySavings;
+
+  if (
+    lead.purpose === "meterline-call" &&
+    monthlySavings <= 1000
+  ) {
+    throw new Error("LEAD_PURPOSE_NOT_ELIGIBLE");
+  }
+
+  if (
+    lead.purpose === "price-drop" &&
+    monthlySavings >= 50
+  ) {
+    throw new Error("LEAD_PURPOSE_NOT_ELIGIBLE");
   }
 
   const appUrl = process.env.APP_URL;
@@ -47,6 +62,7 @@ export async function createLead(
       company: lead.company || null,
       role: lead.role || null,
       monthly_spend_band: lead.monthlySpendBand || null,
+      purpose: lead.purpose,
       email_status: "pending",
     })
     .select("id")
@@ -61,11 +77,11 @@ export async function createLead(
       .select("id, email_status")
       .eq("report_id", report.id)
       .eq("email", email)
+      .eq("purpose", lead.purpose)
       .single();
 
     if (lookupError || !existingLead) {
       console.error("Failed to retrieve existing lead.");
-
       throw new Error("Unable to retrieve existing lead.");
     }
 
@@ -79,7 +95,6 @@ export async function createLead(
 
   if (error || !data) {
     console.error("Failed to save lead.");
-
     throw new Error("Unable to save lead.");
   }
 
@@ -89,7 +104,7 @@ export async function createLead(
     await sendReportEmail({
       to: email,
       reportUrl,
-      monthlySavings: report.result.monthlySavings,
+      monthlySavings,
       annualSavings: report.result.annualSavings,
     });
 

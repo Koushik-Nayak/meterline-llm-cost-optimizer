@@ -11,10 +11,12 @@ import {
 import { z } from "zod";
 
 import LeadCapture from "@/components/lead-capture";
+import SavingsAction from "@/components/savings-action";
 import type { Workload } from "@/types/workload";
 
 interface ShareReportProps {
   workload: Workload;
+  monthlySavings: number;
 }
 
 interface CreatedReport {
@@ -32,6 +34,7 @@ const responseSchema = z.object({
 
 export default function ShareReport({
   workload,
+  monthlySavings,
 }: ShareReportProps) {
   const [shareUrl, setShareUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -128,6 +131,11 @@ export default function ShareReport({
 
   return (
     <div className="space-y-6">
+      <SavingsAction
+        monthlySavings={monthlySavings}
+        ensureReport={ensureReport}
+      />
+
       <LeadCapture ensureReport={ensureReport} />
 
       <section
