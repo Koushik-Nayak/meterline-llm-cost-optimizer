@@ -126,7 +126,8 @@ https://ai.google.dev/gemini-api/docs/pricing
 | Gemini 4 Hydrogen | 1.50 | 7.50 | 0.075 | 50% |
 | Gemini 3.1 Flash-Lite | 0.25 | 1.50 | 0.025 | 50% |
 
-Gemini 4 Carbon pricing was checked on 2026-12-16.
+All four configured Gemini models were checked on
+2026-12-16 against official paid-tier text pricing.
 
 Official source:
 https://aistudio.google.com/docs/pricing#gemini-4-carbon
@@ -144,7 +145,16 @@ Official caching documentation:
 https://ai.google.dev/gemini-api/docs/caching
 
 Gemini 4 cache pricing changes on January 12, 2027.
-The catalogue must be reviewed before that date.
+Cache writes will cost 1.25 times the base input rate,
+with a default minimum retention window of five minutes.
+Cached reads retain their 95% discount.
+
+Batch processing is excluded from the announced
+cache-write charges for now.
+
+The current catalogue uses December 2026 pricing.
+Future cache-write charges are not applied prematurely.
+The catalogue must be reviewed before January 12, 2027.
 
 The Gemini entries are enabled for replacement
 recommendations in the current catalogue.
@@ -156,7 +166,7 @@ input tokens:
 |---:|---:|---:|
 | 4.00 | 18.00 | 0.40 |
 
-Configured explicit cache storage rates:
+Published explicit cache storage rates:
 
 | Model | USD per million tokens per hour |
 |---|---:|
@@ -171,8 +181,26 @@ optimization engine instead of explicit cache storage.
 
 Hydrogen uses a minimum cacheable prefix of 4,096 tokens.
 
-Flash-Lite caching remains disabled pending further
-eligibility verification.
+Flash-Lite caching savings remain disabled because
+the implicit caching table does not individually
+confirm its eligibility threshold.
+
+Explicit cache storage costs are not assumed to apply
+to implicit caching.
+
+Batch API documentation:
+https://ai.google.dev/gemini-api/docs/batch-api
+
+The Batch API offers a 50% discount with a target
+turnaround time of 24 hours.
+
+Gemini 4 models support a 95% implicit cache discount
+across service tiers. Gemini 3.1 Pro Preview supports
+90% on Standard and Priority, and 80% on Batch and Flex.
+
+TokenPilot estimates caching only on non-batched
+traffic to avoid assuming overlapping eligibility.
+This may underestimate achievable savings.
 
 Flash-Lite has separate input and output limits:
 

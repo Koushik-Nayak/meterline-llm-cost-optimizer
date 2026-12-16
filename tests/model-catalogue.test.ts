@@ -247,3 +247,74 @@ describe("OpenAI verified long-context pricing", () => {
     }
   );
 });
+
+describe("Gemini verified pricing", () => {
+  const cases = [
+    ["gemini-4-carbon", 4, 20, 0.2],
+    ["gemini-4-hydrogen", 1.5, 7.5, 0.075],
+    ["gemini-3.1-pro-preview", 2, 12, 0.2],
+    ["gemini-3.1-flash-lite", 0.25, 1.5, 0.025],
+  ] as const;
+
+  it.each(cases)(
+    "preserves standard pricing for %s",
+    (id, input, output, cached) => {
+      const model = getModelById(id)!;
+
+      expect(model.inputPricePerMillion).toBe(input);
+      expect(model.outputPricePerMillion).toBe(output);
+      expect(model.cachedInputPricePerMillion).toBe(cached);
+      expect(model.batchDiscount).toBe(0.5);
+    }
+  );
+
+  it("applies Pro Preview long-context pricing above 200k", () => {
+    const model = getModelById("gemini-3.1-pro-preview")!;
+
+    const standard = getEffectivePricing(model, 200_000);
+    const extended = getEffectivePricing(model, 200_001);
+
+    expect(standard.inputPrice).toBe(2);
+    expect(standard.outputPrice).toBe(12);
+    expect(standard.cacheReadPrice).toBe(0.2);
+
+    expect(extended.inputPrice).toBe(4);
+    expect(extended.outputPrice).toBe(18);
+    expect(extended.cacheReadPrice).toBe(0.4);
+  });
+
+  it("calculates Hydrogen implicit caching savings", () => {
+    const model = getModelById("gemini-4-hydrogen")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        monthlyRequests: 100_000,
+        inputTokensPerRequest: 4096,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(true);
+    expect(result.savings).toBeCloseTo(466.944);
+  });
+
+  it("excludes unverified Flash-Lite caching savings", () => {
+    const model = getModelById("gemini-3.1-flash-lite")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        inputTokensPerRequest: 8192,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.savings).toBe(0);
+  });
+});
