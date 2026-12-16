@@ -112,8 +112,20 @@ Gemini 4 Carbon pricing was checked on 2026-12-16.
 Official source:
 https://aistudio.google.com/docs/pricing#gemini-4-carbon
 
-Carbon supports implicit caching. Cache savings remain
-disabled until the minimum cacheable prefix is verified.
+Carbon supports implicit caching with a minimum
+cacheable prefix of 4,096 tokens.
+
+The catalogue enables implicit caching for Carbon,
+Hydrogen and Gemini 3.1 Pro Preview.
+
+Cache savings use the assumed 80% hit rate.
+Implicit cache misses use standard input pricing.
+
+Official caching documentation:
+https://ai.google.dev/gemini-api/docs/caching
+
+Gemini 4 cache pricing changes on January 12, 2027.
+The catalogue must be reviewed before that date.
 
 The Gemini entries are enabled for replacement
 recommendations in the current catalogue.
@@ -132,11 +144,16 @@ Configured explicit cache storage rates:
 | Gemini 3.1 Pro Preview | 4.50 |
 | Gemini 3.1 Flash-Lite | 1.00 |
 
-Explicit caching savings remain disabled because
+Explicit caching savings remain excluded because
 storage duration cannot be estimated reliably.
 
-Hydrogen caching savings remain disabled until its
-minimum cacheable prefix is configured.
+Gemini 3.1 Pro Preview uses implicit caching in the
+optimization engine instead of explicit cache storage.
+
+Hydrogen uses a minimum cacheable prefix of 4,096 tokens.
+
+Flash-Lite caching remains disabled pending further
+eligibility verification.
 
 Flash-Lite has separate input and output limits:
 

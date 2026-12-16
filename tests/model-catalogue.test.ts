@@ -167,18 +167,57 @@ describe("Provider tier coverage", () => {
     expect(model?.batchDiscount).toBe(0.5);
   });
 
-  it("does not estimate Carbon caching without a verified threshold", () => {
+  it("rejects Carbon caching below the minimum prefix", () => {
     const model = getModelById("gemini-4-carbon")!;
 
     const result = estimateCacheSavings(
       {
         ...line,
         modelId: model.id,
+        inputTokensPerRequest: 4095,
+        cacheShare: 1,
       },
       model
     );
 
     expect(result.eligible).toBe(false);
     expect(result.savings).toBe(0);
+  });
+
+  it("calculates Carbon caching at the minimum prefix", () => {
+    const model = getModelById("gemini-4-carbon")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        monthlyRequests: 100_000,
+        inputTokensPerRequest: 4096,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(true);
+    expect(result.readTokens).toBeCloseTo(327_680_000);
+    expect(result.writeTokens).toBeCloseTo(81_920_000);
+    expect(result.savings).toBeCloseTo(1245.184);
+  });
+
+  it("configures implicit caching for eligible Gemini models", () => {
+    const modelIds = [
+      "gemini-4-carbon",
+      "gemini-4-hydrogen",
+      "gemini-3.1-pro-preview",
+    ];
+
+    for (const id of modelIds) {
+      const model = getModelById(id)!;
+
+      expect(model.cacheMode).toBe("automatic");
+      expect(model.minimumCacheableTokens).toBe(4096);
+      expect(model.cacheStoragePricePerMillionPerHour)
+        .toBeUndefined();
+    }
   });
 });

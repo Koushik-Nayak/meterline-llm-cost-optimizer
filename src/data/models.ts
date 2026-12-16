@@ -269,6 +269,7 @@ export const models: ModelPricing[] = [
     4, 20, 0.2, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 4_096,
       cacheMode: "automatic",
       pricingNotes:
         "Standard paid-tier text pricing. Implicit caching only. Cache pricing changes on January 12, 2027.",
@@ -284,8 +285,8 @@ export const models: ModelPricing[] = [
     2, 12, 0.2, 0.5,
     allTasks,
     {
-      cacheStoragePricePerMillionPerHour: 4.5,
-      cacheMode: "explicit",
+      minimumCacheableTokens: 4_096,
+      cacheMode: "automatic",
       contextPricing: [
         {
           inputTokenThreshold: 200_000,
@@ -295,7 +296,7 @@ export const models: ModelPricing[] = [
         },
       ],
       pricingNotes:
-        "Paid-tier text pricing. Higher rates apply above 200,000 input tokens. Explicit cache storage charges are excluded from savings estimates.",
+        "Paid-tier text pricing. Higher rates apply above 200,000 input tokens. Savings use implicit caching without storage charges.",
     },
     "2026-12-16"
   ),
@@ -308,6 +309,7 @@ export const models: ModelPricing[] = [
     1.5, 7.5, 0.075, 0.5,
     allTasks,
     {
+      minimumCacheableTokens: 4_096,
       cacheMode: "automatic",
       maxContextTokens: 1_000_000,
       maxOutputTokens: 1_000_000,
