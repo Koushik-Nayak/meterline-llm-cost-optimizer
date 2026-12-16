@@ -17,6 +17,7 @@ import type { Workload } from "@/types/workload";
 interface ShareReportProps {
   workload: Workload;
   monthlySavings: number;
+  savingsPercentage: number;
 }
 
 interface CreatedReport {
@@ -35,6 +36,7 @@ const responseSchema = z.object({
 export default function ShareReport({
   workload,
   monthlySavings,
+  savingsPercentage,
 }: ShareReportProps) {
   const [shareUrl, setShareUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,6 +135,7 @@ export default function ShareReport({
     <div className="space-y-6">
       <SavingsAction
         monthlySavings={monthlySavings}
+        savingsPercentage={savingsPercentage}
         ensureReport={ensureReport}
       />
 

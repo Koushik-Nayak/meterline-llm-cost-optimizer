@@ -230,6 +230,7 @@ export default function OptimizerClient() {
                       key={analysisVersion}
                       workload={analyzedWorkload}
                       monthlySavings={result.monthlySavings}
+                      savingsPercentage={result.savingsPercentage}
                     />
                   )}
                 </div>

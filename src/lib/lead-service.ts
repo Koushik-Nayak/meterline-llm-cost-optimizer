@@ -1,4 +1,5 @@
 import "server-only";
+import { getSavingsAction } from "@/lib/savings-policy";
 
 import { getSupabaseClient } from "@/lib/supabase";
 import { getReport } from "@/lib/report-service";
@@ -27,16 +28,14 @@ export async function createLead(
 
   const monthlySavings = report.result.monthlySavings;
 
-  if (
-    lead.purpose === "meterline-call" &&
-    monthlySavings <= 1000
-  ) {
-    throw new Error("LEAD_PURPOSE_NOT_ELIGIBLE");
-  }
+  const eligibleAction = getSavingsAction(
+    monthlySavings,
+    report.result.savingsPercentage
+  );
 
   if (
-    lead.purpose === "price-drop" &&
-    monthlySavings >= 50
+    lead.purpose !== "report" &&
+    lead.purpose !== eligibleAction
   ) {
     throw new Error("LEAD_PURPOSE_NOT_ELIGIBLE");
   }

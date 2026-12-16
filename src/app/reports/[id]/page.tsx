@@ -145,6 +145,7 @@ export default async function ReportPage({
         <SharedReportAction
           reportId={report.id}
           monthlySavings={report.result.monthlySavings}
+          savingsPercentage={report.result.savingsPercentage}
         />
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">

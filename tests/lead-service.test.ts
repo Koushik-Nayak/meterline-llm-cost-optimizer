@@ -273,12 +273,16 @@ describe("Lead purpose eligibility", () => {
     mocks.sendReportEmail.mockResolvedValue(undefined);
   });
 
-  function setSavings(monthlySavings: number) {
+  function setSavings(
+    monthlySavings: number,
+    savingsPercentage = 20
+  ) {
     mocks.getReport.mockResolvedValue({
       id: reportId,
       result: {
         monthlySavings,
         annualSavings: monthlySavings * 12,
+        savingsPercentage,
       },
     });
   }
@@ -392,4 +396,33 @@ describe("Lead purpose eligibility", () => {
 
     expect(mocks.sendReportEmail).not.toHaveBeenCalled();
   });
+
+  it("accepts price-drop signup for efficient workloads", async () => {
+    setSavings(100, 4);
+
+    await createLead({
+      ...input,
+      purpose: "price-drop",
+    });
+
+    expect(mocks.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purpose: "price-drop",
+      })
+    );
+  });
+
+  it("prioritizes consultation over price-drop signup", async () => {
+    setSavings(1500, 3);
+
+    await expect(
+      createLead({
+        ...input,
+        purpose: "price-drop",
+      })
+    ).rejects.toThrow("LEAD_PURPOSE_NOT_ELIGIBLE");
+
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
 });

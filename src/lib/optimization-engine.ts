@@ -1,3 +1,4 @@
+import { getSavingsMessage } from "@/lib/savings-policy";
 
 import type {
   Workload,
@@ -523,18 +524,10 @@ export function optimizeWorkload(
     ),
   ];
 
-  let message: string;
-
-  if (monthlySavings > 1000) {
-    message =
-      "Your workload has significant savings potential. Explore Meterline's committed capacity and routing options.";
-  } else if (monthlySavings < 50) {
-    message =
-      "Estimated monthly savings are below $50. Sign up to receive pricing updates for your stack.";
-  } else {
-    message =
-      "Your workload has opportunities to reduce LLM spending.";
-  }
+  const message = getSavingsMessage(
+    monthlySavings,
+    savingsPercentage
+  );
 
   return {
     workloadName: validated.name,

@@ -9,9 +9,11 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { z } from "zod";
+import { getSavingsAction } from "@/lib/savings-policy";
 
 interface SavingsActionProps {
   monthlySavings: number;
+  savingsPercentage: number;
   ensureReport: () => Promise<string>;
 }
 
@@ -27,6 +29,7 @@ const responseSchema = z.object({
 
 export default function SavingsAction({
   monthlySavings,
+  savingsPercentage,
   ensureReport,
 }: SavingsActionProps) {
   const emailId = useId();
@@ -41,8 +44,13 @@ export default function SavingsAction({
 
   const pending = useRef(false);
 
-  const isConsultation = monthlySavings > 1000;
-  const isPriceDrop = monthlySavings < 50;
+  const action = getSavingsAction(
+    monthlySavings,
+    savingsPercentage
+  );
+
+  const isConsultation = action === "meterline-call";
+  const isPriceDrop = action === "price-drop";
 
   if (!isConsultation && !isPriceDrop) {
     return null;

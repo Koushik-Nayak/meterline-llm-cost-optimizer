@@ -1,6 +1,8 @@
 
 "use client";
 
+import { getSavingsAction, getSavingsMessage } from "@/lib/savings-policy";
+
 import {
   TrendingDown,
   Wallet,
@@ -510,7 +512,7 @@ export default function ResultsDashboard({
 
       <div
         className={`rounded-2xl border p-5 sm:p-6 ${
-          result.monthlySavings > 1000
+          getSavingsAction(result.monthlySavings, result.savingsPercentage) === "meterline-call"
             ? "border-slate-800 bg-slate-900 text-white"
             : "border-border bg-white"
         }`}
@@ -524,18 +526,18 @@ export default function ResultsDashboard({
 
           <div>
             <h3 className="text-lg font-semibold">
-              {result.monthlySavings > 1000
+              {getSavingsAction(result.monthlySavings, result.savingsPercentage) === "meterline-call"
                 ? "Unlock more savings with Meterline"
-                : result.monthlySavings < 50
+                : getSavingsAction(result.monthlySavings, result.savingsPercentage) === "price-drop"
                   ? "Limited optimization opportunity"
                   : "Your next steps"}
             </h3>
 
             <p className="mt-3 text-sm leading-6">
-              {result.message}
+              {getSavingsMessage(result.monthlySavings, result.savingsPercentage)}
             </p>
 
-            {result.monthlySavings > 1000 && (
+            {getSavingsAction(result.monthlySavings, result.savingsPercentage) === "meterline-call" && (
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 Meterline offers committed-use API
                 capacity and intelligent model routing
@@ -543,11 +545,11 @@ export default function ResultsDashboard({
               </p>
             )}
 
-            {result.monthlySavings < 50 && (
+            {getSavingsAction(result.monthlySavings, result.savingsPercentage) === "price-drop" && (
               <p className="mt-3 text-sm leading-6 text-muted">
-                Your current configuration may already
-                be cost-efficient under the selected
-                quality requirements and pricing assumptions.
+                Further optimization may offer limited financial
+                benefit under the selected quality requirements
+                and pricing assumptions.
               </p>
             )}
           </div>
