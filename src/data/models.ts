@@ -262,6 +262,21 @@ export const models: ModelPricing[] = [
   // Google Gemini
   // Google paid-tier text pricing.
   createModel(
+    "gemini-4-carbon",
+    "Gemini 4 Carbon",
+    "google",
+    "flagship",
+    4, 20, 0.2, 0.5,
+    allTasks,
+    {
+      cacheMode: "automatic",
+      pricingNotes:
+        "Standard paid-tier text pricing. Implicit caching only. Cache pricing changes on January 12, 2027.",
+    },
+    "2026-12-16"
+  ),
+
+  createModel(
     "gemini-3.1-pro-preview",
     "Gemini 3.1 Pro Preview",
     "google",

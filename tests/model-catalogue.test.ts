@@ -111,3 +111,74 @@ describe("Model catalogue", () => {
     expect(model?.tier).toBe("mid");
   });
 });
+
+describe("Provider tier coverage", () => {
+  it("covers all three tiers for five provider categories", () => {
+    const providers = [
+      "openai",
+      "anthropic",
+      "google",
+      "mistral",
+      "open-weight",
+    ];
+
+    for (const provider of providers) {
+      const tiers = new Set(
+        models
+          .filter((model) => model.provider === provider)
+          .map((model) => model.tier)
+      );
+
+      expect(tiers.has("flagship")).toBe(true);
+      expect(tiers.has("mid")).toBe(true);
+      expect(tiers.has("small")).toBe(true);
+    }
+  });
+
+  it("documents the current DeepSeek coverage exception", () => {
+    const deepseekModels = models.filter(
+      (model) => model.provider === "deepseek"
+    );
+
+    expect(deepseekModels).toHaveLength(2);
+
+    expect(
+      deepseekModels.some(
+        (model) => model.tier === "flagship"
+      )
+    ).toBe(true);
+
+    expect(
+      deepseekModels.some(
+        (model) => model.tier === "mid"
+      )
+    ).toBe(true);
+  });
+
+  it("contains Gemini 4 Carbon with standard pricing", () => {
+    const model = getModelById("gemini-4-carbon");
+
+    expect(model).toBeDefined();
+    expect(model?.provider).toBe("google");
+    expect(model?.tier).toBe("flagship");
+    expect(model?.inputPricePerMillion).toBe(4);
+    expect(model?.outputPricePerMillion).toBe(20);
+    expect(model?.cachedInputPricePerMillion).toBe(0.2);
+    expect(model?.batchDiscount).toBe(0.5);
+  });
+
+  it("does not estimate Carbon caching without a verified threshold", () => {
+    const model = getModelById("gemini-4-carbon")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.savings).toBe(0);
+  });
+});

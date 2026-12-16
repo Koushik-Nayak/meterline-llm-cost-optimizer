@@ -81,6 +81,7 @@ It is not a measured benchmark result.
 | Claude Opus 5.5 | F | F | F | F | F | F |
 | Claude Sonnet 5.5 | M | M | M | S | M | S |
 | Claude Haiku 5.5 | S | S | S | X | X | X |
+| Gemini 4 Carbon | F | F | F | F | F | F |
 | Gemini 3.1 Pro Preview | F | F | F | F | F | F |
 | Gemini 4 Hydrogen | M | M | M | S | M | S |
 | Gemini 3.1 Flash-Lite | S | S | S | X | X | X |
@@ -134,6 +135,20 @@ in the reviewed overall leaderboard.
 This supports its provisional flagship classification,
 but does not establish equivalent quality across
 all six workload categories.
+
+#### Gemini 4 Carbon
+
+https://aistudio.google.com/docs/pricing#gemini-4-carbon
+
+Reviewed: 2026-12-16
+
+Google positions Carbon as its highest-capability
+reasoning model for complex engineering, factual
+accuracy and multi-step agent workloads.
+
+Its flagship classification is based on provider
+positioning. Individual task classifications remain
+engineering estimates pending benchmark validation.
 
 ## Additional Evidence References
 

@@ -97,9 +97,18 @@ https://ai.google.dev/gemini-api/docs/pricing
 
 | Model | Input | Output | Cache read | Batch configured |
 |---|---:|---:|---:|---:|
+| Gemini 4 Carbon | 4.00 | 20.00 | 0.20 | 50% |
 | Gemini 3.1 Pro Preview | 2.00 | 12.00 | 0.20 | 50% |
 | Gemini 4 Hydrogen | 1.50 | 7.50 | 0.075 | 50% |
 | Gemini 3.1 Flash-Lite | 0.25 | 1.50 | 0.025 | 50% |
+
+Gemini 4 Carbon pricing was checked on 2026-12-16.
+
+Official source:
+https://aistudio.google.com/docs/pricing#gemini-4-carbon
+
+Carbon supports implicit caching. Cache savings remain
+disabled until the minimum cacheable prefix is verified.
 
 The Gemini entries are enabled for replacement
 recommendations in the current catalogue.
