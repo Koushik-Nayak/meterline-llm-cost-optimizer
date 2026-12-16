@@ -116,7 +116,6 @@ export default function ResultsDashboard({
 
   return (
     <section
-      id="results"
       aria-labelledby="results-heading"
       className="space-y-6"
     >
@@ -148,7 +147,7 @@ export default function ResultsDashboard({
         </span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         {metrics.map((metric) => {
           const Icon = metric.icon;
 
@@ -179,7 +178,7 @@ export default function ResultsDashboard({
               </p>
 
               <p
-                className={`mt-2 break-all text-2xl font-bold tracking-tight sm:text-3xl ${
+                className={`mt-2 overflow-x-auto whitespace-nowrap text-2xl font-bold tabular-nums tracking-tight ${
                   metric.highlight
                     ? "text-success"
                     : "text-foreground"
@@ -192,7 +191,8 @@ export default function ResultsDashboard({
         })}
       </div>
 
-      <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+      <div className="min-w-0 rounded-2xl border border-border bg-white p-5 sm:p-6">
         <h3 className="text-lg font-semibold">
           Monthly cost comparison
         </h3>
@@ -265,7 +265,7 @@ export default function ResultsDashboard({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
+      <div className="min-w-0 rounded-2xl border border-border bg-white p-5 sm:p-6">
         <h3 className="text-lg font-semibold">
           Savings by optimization lever
         </h3>
@@ -346,7 +346,7 @@ export default function ResultsDashboard({
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           {chartData.map((item) => (
             <div
               key={item.name}
@@ -356,12 +356,14 @@ export default function ResultsDashboard({
                 {item.name}
               </p>
 
-              <p className="mt-1 break-all text-sm font-semibold">
+              <p className="mt-1 overflow-x-auto whitespace-nowrap text-sm font-semibold tabular-nums">
                 {formatCurrency(item.savings)}
               </p>
             </div>
           ))}
         </div>
+      </div>
+
       </div>
 
       <div>
@@ -406,7 +408,7 @@ export default function ResultsDashboard({
                 {line.currentModel}
               </p>
 
-              <p className="mt-3 break-all text-xl font-bold">
+              <p className="mt-3 overflow-x-auto whitespace-nowrap text-xl font-bold tabular-nums">
                 {formatCurrency(line.currentMonthlyCost)}
               </p>
 
@@ -430,7 +432,7 @@ export default function ResultsDashboard({
                 {line.recommendedModel}
               </p>
 
-              <p className="mt-3 break-all text-xl font-bold text-success">
+              <p className="mt-3 overflow-x-auto whitespace-nowrap text-xl font-bold tabular-nums text-success">
                 {formatCurrency(line.optimizedMonthlyCost)}
               </p>
 
@@ -462,7 +464,7 @@ export default function ResultsDashboard({
 
           <div className="mt-5">
             <h5 className="text-sm font-semibold">
-              Top eligible model alternatives
+              Top eligible alternatives — list prices
             </h5>
 
             {line.alternatives.length === 0 ? (
@@ -471,7 +473,7 @@ export default function ResultsDashboard({
                 current recommendation policy.
               </p>
             ) : (
-              <div className="mt-3 space-y-3">
+              <div className="mt-3 grid gap-3 lg:grid-cols-3">
                 {line.alternatives.map((option, rank) => (
                   <div
                     key={option.modelId}
@@ -488,7 +490,7 @@ export default function ResultsDashboard({
                         </span>
                       </div>
 
-                      <p className="break-all text-sm font-semibold">
+                      <p className="overflow-x-auto whitespace-nowrap text-sm font-semibold tabular-nums">
                         {formatCurrency(option.monthlyCost)}
                         <span className="text-xs font-normal text-muted">
                           /mo
@@ -505,9 +507,9 @@ export default function ResultsDashboard({
             )}
 
             <p className="mt-3 text-xs leading-5 text-muted">
-              Alternative prices represent estimated
-              full-workload costs before additional
-              optimization discounts.
+              Alternatives are ranked by estimated list-price cost.
+              The recommended strategy includes eligible
+              optimization discounts and may therefore cost less.
             </p>
           </div>
 

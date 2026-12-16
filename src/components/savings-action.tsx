@@ -184,7 +184,7 @@ export default function SavingsAction({
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="mt-5 space-y-4"
+          className="mt-5 grid items-end gap-4 lg:grid-cols-[minmax(0,1fr)_auto]"
         >
           <div>
             <label
@@ -210,7 +210,7 @@ export default function SavingsAction({
             />
           </div>
 
-          <p className="text-xs leading-5 text-muted">
+          <p className="order-3 text-xs leading-5 text-muted lg:col-span-2">
             {isConsultation
               ? "By submitting, you register interest in a consultation and receive your report by email. Meterline is a fictional company; no real appointment is scheduled."
               : "By submitting, you register your price-drop preference and request a report email. Automated price alerts are not currently enabled."}
@@ -220,7 +220,7 @@ export default function SavingsAction({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 lg:w-auto"
           >
             {loading ? (
               <Loader2
@@ -242,7 +242,7 @@ export default function SavingsAction({
           {error && (
             <p
               role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+              className="order-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 lg:col-span-2"
             >
               {error}
             </p>

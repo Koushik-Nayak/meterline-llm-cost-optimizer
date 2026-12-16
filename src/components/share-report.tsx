@@ -139,6 +139,7 @@ export default function ShareReport({
         ensureReport={ensureReport}
       />
 
+      <div className="grid items-start gap-6 lg:grid-cols-2">
       <LeadCapture ensureReport={ensureReport} />
 
       <section
@@ -259,6 +260,7 @@ export default function ShareReport({
           </p>
         )}
       </section>
+      </div>
     </div>
   );
 }

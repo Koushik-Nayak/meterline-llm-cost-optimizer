@@ -152,7 +152,13 @@ export default function OptimizerClient() {
             </p>
           </div>
 
-          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <div
+            className={`mt-10 grid items-start gap-8 ${
+              result
+                ? "grid-cols-1"
+                : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
+            }`}
+          >
 
             {/* Workload input */}
 
@@ -241,7 +247,7 @@ export default function OptimizerClient() {
                   tabIndex={-1}
                   role="region"
                   aria-label="Optimization results"
-                  className="scroll-mt-28 space-y-6"
+                  className="min-w-0 scroll-mt-28 space-y-6"
                 >
                   <ResultsDashboard result={result} />
 

@@ -1,7 +1,18 @@
 import Header from "@/components/header";
 import Hero from "@/components/hero";
 import Footer from "@/components/footer";
-import { Info, Database, ListChecks, Calculator, BarChart3 } from "lucide-react";
+import {
+  Info,
+  Database,
+  ListChecks,
+  Calculator,
+  BarChart3,
+  Layers,
+  Layers3,
+  GitBranch,
+  Wallet,
+  ChevronDown,
+} from "lucide-react";
 import OptimizerClient from "@/components/optimizer-client";
 
 
@@ -43,7 +54,7 @@ const faqs = [
   {
     question: "What data does TokenPilot store?",
     answer:
-      "Your workload configuration is stored in your browser's local storage. AI-powered descriptions are sent to Google Gemini for extraction. Do not enter API keys, passwords, customer records or confidential prompts.",
+      "Your workload configuration is stored in your browser's local storage. AI-powered descriptions are sent to Google Gemini for extraction. Generated shareable reports and submitted contact details are stored on our backend. Public reports exclude contact details and custom workload names. Do not enter API keys, passwords, customer records or confidential prompts.",
   },
   {
     question: "Will switching models reduce answer quality?",
@@ -71,6 +82,40 @@ export default function Home() {
 
       <main id="main-content" className="flex-1">
         <Hero />
+
+        <section
+          aria-label="Supported model providers"
+          className="border-b border-border bg-white"
+        >
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <p className="text-center text-xs font-semibold uppercase tracking-wider text-muted">
+              Compare models across six provider categories
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {[
+                "OpenAI",
+                "Anthropic",
+                "Google Gemini",
+                "Mistral AI",
+                "DeepSeek",
+                "Together AI",
+              ].map((provider) => (
+                <div
+                  key={provider}
+                  className="rounded-xl border border-border bg-background px-3 py-4 text-center text-sm font-semibold"
+                >
+                  {provider}
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-center text-xs text-muted">
+              Together AI represents hosted open-weight models.
+              Provider names are for comparison, not endorsement.
+            </p>
+          </div>
+        </section>
 
         {/* How it works */}
 
@@ -202,26 +247,31 @@ export default function Home() {
                 {[
                   {
                     title: "Model selection",
+                    icon: Layers,
                     description:
                       "Compare eligible lower-cost models against your task and quality requirements.",
                   },
                   {
                     title: "Prompt caching",
+                    icon: Database,
                     description:
                       "Estimate savings for repeated input prefixes when supported pricing and cache requirements are available.",
                   },
                   {
                     title: "Batch processing",
+                    icon: Layers3,
                     description:
                       "Apply supported batch discounts to requests that can tolerate asynchronous processing.",
                   },
                   {
                     title: "Intelligent routing",
+                    icon: GitBranch,
                     description:
                       "Estimate savings by sending simpler requests to smaller models while retaining the current model for the remaining traffic.",
                   },
                   {
                     title: "Committed capacity",
+                    icon: Wallet,
                     description:
                       "Illustrate an additional committed-use discount separately from the main optimization estimate.",
                   },
@@ -231,7 +281,7 @@ export default function Home() {
                     className="flex items-start gap-4 rounded-xl border border-border p-5"
                   >
                     <div className="rounded-lg bg-blue-50 p-2.5 text-primary">
-                      <Database
+                      <item.icon
                         size={19}
                         aria-hidden="true"
                       />
@@ -278,10 +328,15 @@ export default function Home() {
             {faqs.map((faq) => (
               <details
                 key={faq.question}
-                className="rounded-xl border border-border bg-white p-5"
+                className="group rounded-xl border border-border bg-white p-5"
               >
-                <summary className="cursor-pointer text-sm font-semibold leading-6">
-                  {faq.question}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold leading-6 [&::-webkit-details-marker]:hidden">
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 text-muted transition-transform group-open:rotate-180"
+                  />
                 </summary>
 
                 <p className="mt-4 text-sm leading-7 text-muted">
