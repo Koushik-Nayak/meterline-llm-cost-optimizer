@@ -318,3 +318,40 @@ describe("Gemini verified pricing", () => {
     expect(result.savings).toBe(0);
   });
 });
+
+describe("Mistral verified pricing", () => {
+  const cases = [
+    ["mistral-large-4", 0.7, 2.1, 0.07],
+    ["mistral-small-2603", 0.15, 0.6, null],
+    ["ministral-3-3b", 0.1, 0.1, null],
+  ] as const;
+
+  it.each(cases)(
+    "preserves verified standard prices for %s",
+    (id, input, output, cached) => {
+      const model = getModelById(id)!;
+
+      expect(model.inputPricePerMillion).toBe(input);
+      expect(model.outputPricePerMillion).toBe(output);
+      expect(model.cachedInputPricePerMillion).toBe(cached);
+      expect(model.batchDiscount).toBe(0.5);
+    }
+  );
+
+  it("excludes Large 4 unverified caching savings", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        inputTokensPerRequest: 8192,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.savings).toBe(0);
+  });
+});

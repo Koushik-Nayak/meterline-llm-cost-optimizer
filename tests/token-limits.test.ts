@@ -104,3 +104,45 @@ describe("Published catalogue token limits", () => {
     }
   );
 });
+
+describe("Mistral verified context limits", () => {
+  const cases = [
+    ["mistral-large-4", 1_000_000],
+    ["mistral-small-2603", 256_000],
+    ["ministral-3-3b", 256_000],
+  ] as const;
+
+  it.each(cases)(
+    "accepts the exact context boundary for %s",
+    (modelId, context) => {
+      const model = getModelById(modelId)!;
+
+      expect(model.maxContextTokens).toBe(context);
+
+      expect(
+        supportsTokenLimits(model, {
+          ...line,
+          modelId,
+          inputTokensPerRequest: context - 500,
+          outputTokensPerRequest: 500,
+        })
+      ).toBe(true);
+    }
+  );
+
+  it.each(cases)(
+    "rejects workloads above the context boundary for %s",
+    (modelId, context) => {
+      const model = getModelById(modelId)!;
+
+      expect(
+        supportsTokenLimits(model, {
+          ...line,
+          modelId,
+          inputTokensPerRequest: context - 499,
+          outputTokensPerRequest: 500,
+        })
+      ).toBe(false);
+    }
+  );
+});

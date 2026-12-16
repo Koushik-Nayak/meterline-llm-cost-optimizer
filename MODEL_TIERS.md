@@ -447,3 +447,27 @@ Quality policy tests:
 
 Quality classifications must be reviewed whenever
 the model catalogue changes.
+
+### Mistral individual model specification review
+
+Reviewed on 2026-12-16.
+
+Source: https://docs.mistral.ai/models
+
+- Mistral Large 4: hybrid instruction and reasoning
+  model with multimodal input and agentic capabilities.
+  Its published context window is 1M tokens.
+- Mistral Small 4: combines instruction following,
+  reasoning and coding capabilities. Its published
+  context window is 256K tokens.
+- Ministral 3 3B: compact model designed for efficient
+  deployment, with a published 256K context window.
+
+All three model specifications list structured outputs,
+function calling and batch processing.
+
+These capabilities support the general catalogue tiers
+but do not establish equivalent task-specific accuracy.
+
+The current conservative task eligibility rules remain
+unchanged until stronger task-level evidence is available.

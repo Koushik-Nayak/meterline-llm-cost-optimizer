@@ -221,22 +221,54 @@ Passing automated tests does not verify external prices.
 Source:
 https://docs.mistral.ai/inference/pricing
 
-| Model | Input | Output | Cache read | Cache write |
+| Model | Input | Output | Cache read | Batch discount |
 |---|---:|---:|---:|---:|
-| Mistral Large 4 | 0.70 | 2.10 | 0.07 | - |
-| Mistral Small 4 | 0.15 | 0.60 | - | - |
-| Ministral 3 3B | 0.10 | 0.10 | - | - |
+| Mistral Large 4 | 0.70 | 2.10 | 0.07 | 50% |
+| Mistral Small 4 | 0.15 | 0.60 | - | 50% |
+| Ministral 3 3B | 0.10 | 0.10 | - | 50% |
 
 Standard global inference rates are used.
+Regional inference surcharges and priority pricing
+are outside the current calculation scope.
 
-Mistral batch processing provides a 50% discount
-and is available across all models.
-
-The catalogue enables this discount for all three
-Mistral models.
+All three individual model specifications list
+batch processing support.
 
 Official batch documentation:
 https://docs.mistral.ai/inference/batch-processing
+
+Published model specifications:
+
+| Model | Official API ID | Context window |
+|---|---|---:|
+| Mistral Large 4 | mistral-large-4-0 | 1,000,000 |
+| Mistral Small 4 | mistral-small-2603 | 256,000 |
+| Ministral 3 3B | ministral-3b-2512 | 256,000 |
+
+Model reference:
+https://docs.mistral.ai/models
+
+The engine interprets 1M and 256K using decimal
+token counts as a conservative configuration.
+
+Existing internal catalogue IDs are preserved
+for compatibility with saved workloads and reports.
+
+Separate maximum output limits were not established
+by the reviewed model specifications.
+
+Mistral Large 4 publishes a cached-input price
+of USD 0.07 per million tokens.
+
+Caching savings remain disabled because minimum
+prefix requirements and cache-write pricing have
+not been verified.
+
+The prompt caching documentation link returned
+a page-not-found error during verification.
+
+Small 4 and Ministral 3 3B have no cached-input
+rate in the reviewed standard pricing table.
 
 Checked: 2026-12-16.
 

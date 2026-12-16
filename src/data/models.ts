@@ -362,8 +362,9 @@ export const models: ModelPricing[] = [
     0.7, 2.1, 0.07, 0.5,
     allTasks,
     {
+      maxContextTokens: 1_000_000,
       pricingNotes:
-        "Standard global inference rates. Batch API supports a 50% discount.",
+        "Standard global inference rates. Official API ID: mistral-large-4-0. Batch discount: 50%. Cache savings excluded pending eligibility verification.",
     }
   ),
 
@@ -376,8 +377,9 @@ export const models: ModelPricing[] = [
     simpleTasks,
     {
       cacheMode: "unsupported",
+      maxContextTokens: 256_000,
       pricingNotes:
-        "No cached-input rate listed in the standard pricing table.",
+        "Official API ID: mistral-small-2603. No cached-input rate listed in the standard pricing table.",
     }
   ),
 
@@ -390,6 +392,9 @@ export const models: ModelPricing[] = [
     simpleTasks,
     {
       cacheMode: "unsupported",
+      maxContextTokens: 256_000,
+      pricingNotes:
+        "Official API ID: ministral-3b-2512. Standard global inference rates.",
     }
   ),
 
