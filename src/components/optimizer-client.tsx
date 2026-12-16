@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 import {
@@ -91,20 +91,33 @@ export default function OptimizerClient() {
   const [analysisVersion, setAnalysisVersion] =
     useState(0);
 
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!result || !resultsRef.current) {
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    resultsRef.current.focus({
+      preventScroll: true,
+    });
+
+    resultsRef.current.scrollIntoView({
+      behavior: prefersReducedMotion ? "instant" : "smooth",
+      block: "start",
+    });
+  }, [result, analysisVersion]);
+
   function handleAnalyze(workload: Workload) {
     const analysis = optimizeWorkload(workload);
 
     setAnalyzedWorkload(structuredClone(workload));
     setAnalysisVersion((previous) => previous + 1);
     setResult(analysis);
-
-    window.requestAnimationFrame(() => {
-      document
-        .getElementById("results")
-        ?.scrollIntoView({
-          block: "start",
-        });
-    });
   }
 
   return (
@@ -222,7 +235,14 @@ export default function OptimizerClient() {
 
             <div className="min-w-0">
               {result ? (
-                <div id="results" className="scroll-mt-28 space-y-6">
+                <div
+                  id="results"
+                  ref={resultsRef}
+                  tabIndex={-1}
+                  role="region"
+                  aria-label="Optimization results"
+                  className="scroll-mt-28 space-y-6"
+                >
                   <ResultsDashboard result={result} />
 
                   {analyzedWorkload && (
