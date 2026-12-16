@@ -200,3 +200,110 @@ describe("Optimization engine", () => {
       .toBeGreaterThanOrEqual(0);
   });
 });
+
+
+describe("Optimization regression tests", () => {
+  it("excludes caching when all selected traffic is batched", () => {
+    const result = optimizeLine({
+      ...testLine,
+      modelId: "gpt-6-luna",
+      inputTokensPerRequest: 4000,
+      outputTokensPerRequest: 500,
+      qualityRequirement: "cheapest-that-works",
+      cacheShare: 1,
+      batchShare: 1,
+    });
+
+    expect(result.strategy).toBe("keep");
+    expect(result.savings.batch).toBeGreaterThan(0);
+    expect(result.savings.caching).toBe(0);
+
+    expect(result.optimizedMonthlyCost)
+      .toBeCloseTo(result.currentMonthlyCost * 0.5);
+  });
+
+  it("applies eligible caching without batch traffic", () => {
+    const result = optimizeLine({
+      ...testLine,
+      modelId: "gpt-6-luna",
+      inputTokensPerRequest: 4000,
+      outputTokensPerRequest: 500,
+      qualityRequirement: "cheapest-that-works",
+      cacheShare: 1,
+      batchShare: 0,
+    });
+
+    expect(result.strategy).toBe("keep");
+    expect(result.savings.caching).toBeGreaterThan(0);
+    expect(result.savings.batch).toBe(0);
+
+    expect(result.monthlySavings)
+      .toBeCloseTo(result.savings.caching);
+  });
+
+  it("reconciles savings across different workload lines", () => {
+    const result = optimizeWorkload({
+      name: "Mixed production workload",
+      lines: [
+        testLine,
+        {
+          ...testLine,
+          id: "line-2",
+          modelId: "gpt-6-luna",
+          inputTokensPerRequest: 4000,
+          qualityRequirement: "cheapest-that-works",
+          cacheShare: 0.8,
+          batchShare: 0,
+        },
+        {
+          ...testLine,
+          id: "line-3",
+          qualityRequirement: "must-stay-frontier",
+          cacheShare: 0,
+          batchShare: 1,
+        },
+      ],
+    });
+
+    const totalSavings =
+      result.savings.downgrade +
+      result.savings.caching +
+      result.savings.batch +
+      result.savings.routing;
+
+    expect(totalSavings)
+      .toBeCloseTo(result.monthlySavings);
+
+    expect(result.currentMonthlyCost - totalSavings)
+      .toBeCloseTo(result.optimizedMonthlyCost);
+
+    expect(result.annualSavings)
+      .toBeCloseTo(totalSavings * 12);
+  });
+
+  it("reconciles committed capacity without double counting", () => {
+    const result = optimizeLine(testLine);
+
+    const totalSavings =
+      result.monthlySavings +
+      result.savings.committedCapacity;
+
+    expect(result.currentMonthlyCost - totalSavings)
+      .toBeCloseTo(result.committedMonthlyCost);
+
+    expect(result.savings.committedCapacity)
+      .toBeCloseTo(result.optimizedMonthlyCost * 0.2);
+  });
+
+  it("produces deterministic results for identical workloads", () => {
+    const workload: Workload = {
+      name: "Deterministic workload",
+      lines: [testLine],
+    };
+
+    const first = optimizeWorkload(workload);
+    const second = optimizeWorkload(workload);
+
+    expect(first).toEqual(second);
+  });
+});
