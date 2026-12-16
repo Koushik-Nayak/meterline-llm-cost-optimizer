@@ -81,6 +81,7 @@ export interface ModelPricing {
   cachedInputPricePerMillion: number | null;
   cacheWritePricePerMillion?: number | null;
   minimumCacheableTokens?: number;
+  cacheBlockSize?: number;
   cacheStoragePricePerMillionPerHour?: number;
   cacheMode?: "automatic" | "explicit" | "unsupported";
 

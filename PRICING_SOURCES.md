@@ -260,12 +260,41 @@ by the reviewed model specifications.
 Mistral Large 4 publishes a cached-input price
 of USD 0.07 per million tokens.
 
-Caching savings remain disabled because minimum
-prefix requirements and cache-write pricing have
-not been verified.
+The official Prompt caching documentation was
+subsequently reviewed on 2026-12-16 through the
+Mistral documentation navigation.
 
-The prompt caching documentation link returned
-a page-not-found error during verification.
+Documentation index:
+https://docs.mistral.ai/
+
+Navigate to Models & inference > Prompt caching.
+
+Mistral Large 4 caching is now enabled using:
+
+- Minimum cacheable prefix: 64 tokens.
+- Cache block size: 64 tokens.
+- Cached input price: USD 0.07 per million tokens.
+- Standard input price: USD 0.70 per million tokens.
+- Cached input discount: 90%.
+
+The provider documents cache reuse through shared
+prompt prefixes and a stable prompt_cache_key.
+
+Cache hits are not guaranteed. TokenPilot assumes
+an illustrative 80% cache-hit rate.
+
+The engine rounds repeated prefixes down to complete
+64-token blocks before estimating savings.
+
+Uncached tokens use standard input pricing.
+No separate cache-write surcharge is assumed because
+none is specified in the reviewed billing example.
+
+Caching is estimated only on non-batched traffic.
+This avoids assuming overlapping discount eligibility.
+
+The application estimates potential savings rather
+than performing Mistral inference or managing cache keys.
 
 Small 4 and Ministral 3 3B have no cached-input
 rate in the reviewed standard pricing table.

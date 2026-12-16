@@ -162,9 +162,18 @@ export function estimateCacheSavings(
     );
   }
 
-  const prefixTokens = Math.floor(
+  const rawPrefixTokens = Math.floor(
     line.inputTokensPerRequest * line.cacheShare
   );
+
+  const blockSize = model.cacheBlockSize ?? 1;
+
+  if (!Number.isInteger(blockSize) || blockSize < 1) {
+    throw new Error("Invalid cache block size.");
+  }
+
+  const prefixTokens =
+    Math.floor(rawPrefixTokens / blockSize) * blockSize;
 
   if (prefixTokens < model.minimumCacheableTokens) {
     return noCacheSavings(

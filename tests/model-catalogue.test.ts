@@ -338,13 +338,116 @@ describe("Mistral verified pricing", () => {
     }
   );
 
-  it("excludes Large 4 unverified caching savings", () => {
+  it("configures verified Large 4 caching", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    expect(model.cacheMode).toBe("automatic");
+    expect(model.minimumCacheableTokens).toBe(64);
+    expect(model.cacheBlockSize).toBe(64);
+  });
+
+  it("rejects prefixes shorter than one cache block", () => {
     const model = getModelById("mistral-large-4")!;
 
     const result = estimateCacheSavings(
       {
         ...line,
         modelId: model.id,
+        inputTokensPerRequest: 63,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(false);
+    expect(result.savings).toBe(0);
+  });
+
+  it("accepts exactly one cache block", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        monthlyRequests: 100_000,
+        inputTokensPerRequest: 64,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(true);
+    expect(result.readTokens).toBeCloseTo(5_120_000);
+    expect(result.savings).toBeCloseTo(3.2256);
+  });
+
+  it("rounds incomplete prefixes down to full blocks", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        monthlyRequests: 100_000,
+        inputTokensPerRequest: 150,
+        cacheShare: 1,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(true);
+    expect(result.readTokens).toBeCloseTo(10_240_000);
+    expect(result.writeTokens).toBeCloseTo(2_560_000);
+    expect(result.savings).toBeCloseTo(6.4512);
+  });
+
+  it("applies block rounding after repeated prefix share", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: model.id,
+        monthlyRequests: 100_000,
+        inputTokensPerRequest: 300,
+        cacheShare: 0.5,
+      },
+      model
+    );
+
+    expect(result.eligible).toBe(true);
+    expect(result.savings).toBeCloseTo(6.4512);
+  });
+
+  it("rejects invalid cache block configurations", () => {
+    const model = getModelById("mistral-large-4")!;
+
+    expect(() =>
+      estimateCacheSavings(
+        {
+          ...line,
+          modelId: model.id,
+          cacheShare: 1,
+        },
+        {
+          ...model,
+          cacheBlockSize: 0,
+        }
+      )
+    ).toThrow("Invalid cache block size.");
+  });
+
+  it.each([
+    "mistral-small-2603",
+    "ministral-3-3b",
+  ])("excludes unpublished cache rates for %s", (id) => {
+    const model = getModelById(id)!;
+
+    const result = estimateCacheSavings(
+      {
+        ...line,
+        modelId: id,
         inputTokensPerRequest: 8192,
         cacheShare: 1,
       },

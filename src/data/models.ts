@@ -43,6 +43,7 @@ type PricingDetails = Partial<
     ModelPricing,
     | "cacheWritePricePerMillion"
     | "minimumCacheableTokens"
+    | "cacheBlockSize"
     | "cacheStoragePricePerMillionPerHour"
     | "cacheMode"
     | "contextPricing"
@@ -363,9 +364,13 @@ export const models: ModelPricing[] = [
     allTasks,
     {
       maxContextTokens: 1_000_000,
+      minimumCacheableTokens: 64,
+      cacheBlockSize: 64,
+      cacheMode: "automatic",
       pricingNotes:
-        "Standard global inference rates. Official API ID: mistral-large-4-0. Batch discount: 50%. Cache savings excluded pending eligibility verification.",
-    }
+        "Standard global inference rates. Official API ID: mistral-large-4-0. Batch discount: 50%. Shared-prefix caching uses 64-token blocks and prompt_cache_key.",
+    },
+    "2026-12-16"
   ),
 
   createModel(
