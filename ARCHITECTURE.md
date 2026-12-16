@@ -163,9 +163,23 @@ on the current model.
 This split is an illustrative assumption. Actual routing
 eligibility would require workload-specific evaluation.
 
-Committed capacity is modeled as an additional 20 percent
-discount on remaining optimized spend. It is not included
-in the headline annual savings.
+Committed capacity assumes a flat 20 percent discount
+off the selected strategy's list-price expenditure.
+
+The engine compares this offer with the cost after provider
+caching and batch discounts. It selects the lower cost
+without assuming that independent discounts can be stacked.
+
+Only additional savings are attributed to committed
+capacity. These savings remain separate from the headline
+monthly and annual savings.
+
+New reports store calculation version 2 in the result JSON.
+Historical reports retain their original figures and display
+an explanation of the earlier discount methodology.
+
+This preserves existing report links without recalculating
+historical results using newer pricing or assumptions.
 
 Model quality tiers are engineering estimates informed by
 the sources in MODEL_TIERS.md. They do not guarantee

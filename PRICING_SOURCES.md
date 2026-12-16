@@ -332,14 +332,31 @@ strategies rather than combined discounts.
 The assignment specifies a hypothetical 20% discount
 for Meterline committed capacity.
 
-The current implementation applies this discount to
-remaining optimized expenditure and reports it separately.
+The engine applies the 20% discount to the selected
+strategy's list-price expenditure before provider
+caching and batch discounts.
 
-This is an implementation assumption, not a verified
-commercial offer.
+Committed capacity is treated as an alternative to
+provider discounts, not an automatically stackable
+discount.
 
-The list-price interpretation and interaction with
-other discounts require final review.
+The calculation is:
+
+    committed offer = selected strategy list cost * 0.8
+
+    best available cost = min(optimized cost, committed offer)
+
+    additional savings = optimized cost - best available cost
+
+Additional savings are reported separately and excluded
+from headline monthly and annual savings.
+
+This conservative interpretation avoids double counting.
+Actual commercial discount compatibility would require
+confirmation from Meterline.
+
+Meterline is fictional, and the discount is an assignment
+assumption rather than a verified commercial offer.
 
 ## Savings Calculation Order
 
@@ -367,8 +384,8 @@ It also prevents unsupported cache and batch stacking.
 - DeepSeek has only two distinct first-party API models
   in the current catalogue.
 - Routing and cache hit rates are assumptions.
-- The committed-capacity discount methodology requires
-  final review.
+- Committed capacity is compared with provider discounts.
+  Commercial discount stacking is not assumed.
 - Taxes, network charges, retries and infrastructure
   expenses are excluded.
 - Estimates are not guaranteed production savings.

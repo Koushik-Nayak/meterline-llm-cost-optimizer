@@ -68,6 +68,7 @@ export interface LineOptimization {
 }
 
 export interface OptimizationResult {
+  calculationVersion?: 2;
   workloadName: string;
   currentMonthlyCost: number;
   optimizedMonthlyCost: number;
@@ -402,13 +403,20 @@ export function optimizeLine(
 
   const optimizedMonthlyCost = best.finalCost;
 
-  // Hypothetical Meterline discount on remaining spend.
-  savings.committedCapacity =
-    optimizedMonthlyCost * COMMITTED_DISCOUNT;
+  // Compare committed capacity against provider discounts.
+  // Do not assume that independent discounts can be stacked.
+  const committedListPriceCost =
+    best.baseCost * (1 - COMMITTED_DISCOUNT);
 
-  const committedMonthlyCost =
-    optimizedMonthlyCost -
-    savings.committedCapacity;
+  const committedMonthlyCost = Math.min(
+    optimizedMonthlyCost,
+    committedListPriceCost
+  );
+
+  savings.committedCapacity = Math.max(
+    0,
+    optimizedMonthlyCost - committedMonthlyCost
+  );
 
   const monthlySavings = Math.max(
     0,
@@ -530,6 +538,7 @@ export function optimizeWorkload(
   );
 
   return {
+    calculationVersion: 2,
     workloadName: validated.name,
     currentMonthlyCost,
     optimizedMonthlyCost,

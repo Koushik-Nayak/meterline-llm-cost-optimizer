@@ -100,7 +100,10 @@ export default function ResultsDashboard({
       color: "bg-emerald-600",
     },
     {
-      label: "With committed capacity",
+      label:
+        result.calculationVersion === 2
+          ? "Best cost with Meterline option"
+          : "With committed capacity (historical estimate)",
       value: result.committedMonthlyCost,
       color: "bg-blue-600",
     },
@@ -238,11 +241,26 @@ export default function ResultsDashboard({
           />
 
           <p>
-            Committed capacity is shown separately
-            using an illustrative 20% discount on
-            remaining optimized spend. This additional
-            estimate is not included in the headline
-            annual savings.
+            {result.calculationVersion === 2 ? (
+              <>
+                Meterline committed capacity assumes a
+                flat 20% discount off the selected models&apos;
+                list prices. It is compared against provider
+                caching and batch discounts rather than
+                stacked with them. Additional savings are
+                shown only when Meterline is cheaper and
+                are excluded from headline annual savings.
+              </>
+            ) : (
+              <>
+                This historical report uses an earlier
+                calculation method that assumed a 20%
+                discount on remaining optimized spend.
+                Discount stacking was not verified.
+                Create a new report for the updated
+                list-price comparison.
+              </>
+            )}
           </p>
         </div>
       </div>

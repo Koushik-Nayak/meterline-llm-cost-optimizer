@@ -107,18 +107,63 @@ describe("Optimization engine", () => {
     ).toBe(0);
   });
 
-  it("applies committed capacity discount to remaining cost", () => {
-    const result = optimizeLine(testLine);
+  it("applies a 20% list-price discount without provider discounts", () => {
+    const result = optimizeLine({
+      ...testLine,
+      cacheShare: 0,
+      batchShare: 0,
+    });
+
+    expect(result.savings.committedCapacity)
+      .toBeCloseTo(result.optimizedMonthlyCost * 0.2);
+
+    expect(result.committedMonthlyCost)
+      .toBeCloseTo(result.optimizedMonthlyCost * 0.8);
+  });
+
+  it("counts only additional committed capacity savings", () => {
+    const result = optimizeLine({
+      ...testLine,
+      cacheShare: 0,
+      batchShare: 0.2,
+    });
+
+    const listPrice =
+      result.optimizedMonthlyCost +
+      result.savings.batch;
+
+    const expectedCost = Math.min(
+      result.optimizedMonthlyCost,
+      listPrice * 0.8
+    );
+
+    expect(result.committedMonthlyCost)
+      .toBeCloseTo(expectedCost);
 
     expect(result.savings.committedCapacity)
       .toBeCloseTo(
-        result.optimizedMonthlyCost * 0.2
+        result.optimizedMonthlyCost - expectedCost
       );
+  });
+
+  it("does not stack committed capacity with full batch discounts", () => {
+    const result = optimizeLine({
+      ...testLine,
+      modelId: "gpt-6-luna",
+      inputTokensPerRequest: 4000,
+      outputTokensPerRequest: 500,
+      qualityRequirement: "cheapest-that-works",
+      cacheShare: 1,
+      batchShare: 1,
+    });
+
+    expect(result.optimizedMonthlyCost)
+      .toBeCloseTo(22.5);
+
+    expect(result.savings.committedCapacity).toBe(0);
 
     expect(result.committedMonthlyCost)
-      .toBeCloseTo(
-        result.optimizedMonthlyCost * 0.8
-      );
+      .toBeCloseTo(22.5);
   });
 
   it("does not calculate caching savings without a repeated prefix", () => {
@@ -296,8 +341,30 @@ describe("Optimization regression tests", () => {
     expect(result.currentMonthlyCost - totalSavings)
       .toBeCloseTo(result.committedMonthlyCost);
 
+    const listPrice =
+      result.optimizedMonthlyCost +
+      result.savings.caching +
+      result.savings.batch;
+
+    expect(result.committedMonthlyCost)
+      .toBeCloseTo(
+        Math.min(result.optimizedMonthlyCost, listPrice * 0.8)
+      );
+
     expect(result.savings.committedCapacity)
-      .toBeCloseTo(result.optimizedMonthlyCost * 0.2);
+      .toBeGreaterThanOrEqual(0);
+
+    expect(result.committedMonthlyCost)
+      .toBeLessThanOrEqual(result.optimizedMonthlyCost);
+  });
+
+  it("assigns calculation version 2 to new reports", () => {
+    const result = optimizeWorkload({
+      name: "Versioned report",
+      lines: [testLine],
+    });
+
+    expect(result.calculationVersion).toBe(2);
   });
 
   it("produces deterministic results for identical workloads", () => {
