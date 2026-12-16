@@ -54,12 +54,22 @@ the following long-context rates:
 
 | Model | Input | Output | Cache read | Cache write |
 |---|---:|---:|---:|---:|
-| GPT-6.3 Astra | 16.00 | 80.00 | 0.80 | 20.00 |
-| GPT-6.2 Sol | 4.00 | 20.00 | 0.20 | 5.00 |
-| GPT-6 Luna | 0.20 | 1.00 | 0.02 | 0.25 |
+| GPT-6.3 Astra | 16.00 | 60.00 | 0.80 | 20.00 |
+| GPT-6.2 Sol | 4.00 | 15.00 | 0.20 | 5.00 |
+| GPT-6 Luna | 0.20 | 0.75 | 0.02 | 0.25 |
 
-These rates and eligibility assumptions must be
-rechecked against the provider before production use.
+Checked: 2026-12-16.
+
+Standard and Batch/Flex pricing were reviewed for both
+short and long context configurations. All three models
+have a 50% batch discount at the applicable context rate.
+
+Additional sources:
+https://developers.openai.com/api/docs/guides/prompt-caching
+https://developers.openai.com/api/docs/guides/batch
+
+The cache estimate assumes 30-minute retention pricing.
+Actual cache hits depend on prefix matching and reuse.
 
 ### Anthropic
 
@@ -92,8 +102,17 @@ exceeds 100,000 tokens:
 
 The pricing utility selects the applicable context rate.
 
-Model-specific batch and cache eligibility must be
-confirmed before final release.
+Batch and cache eligibility checked: 2026-12-16.
+
+All four configured Claude models support prompt caching
+and a 50% batch discount. Anthropic requires caching to
+be enabled through cache_control.
+
+Anthropic supports combining batch and cache discounts.
+OpenAI also publishes discounted batch cache rates.
+TokenPilot conservatively estimates caching only on
+non-batched traffic. This avoids assuming overlapping
+eligibility and may underestimate achievable savings.
 
 ### Google Gemini
 

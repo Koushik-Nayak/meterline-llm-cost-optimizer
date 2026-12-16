@@ -71,7 +71,7 @@ describe("Model catalogue", () => {
     );
 
     expect(pricing.inputPrice).toBe(4);
-    expect(pricing.outputPrice).toBe(20);
+    expect(pricing.outputPrice).toBe(15);
   });
 
   it("calculates savings for an eligible cached prefix", () => {
@@ -220,4 +220,30 @@ describe("Provider tier coverage", () => {
         .toBeUndefined();
     }
   });
+});
+
+
+describe("OpenAI verified long-context pricing", () => {
+  const cases = [
+    ["gpt-6.3-astra", 40, 60],
+    ["gpt-6.2-sol", 10, 15],
+    ["gpt-6-luna", 0.5, 0.75],
+  ] as const;
+
+  it.each(cases)(
+    "preserves verified context prices for %s",
+    (modelId, shortOutput, longOutput) => {
+      const model = getModelById(modelId)!;
+
+      expect(
+        getEffectivePricing(model, 272_000).outputPrice
+      ).toBe(shortOutput);
+
+      expect(
+        getEffectivePricing(model, 272_001).outputPrice
+      ).toBe(longOutput);
+
+      expect(model.batchDiscount).toBe(0.5);
+    }
+  );
 });

@@ -127,7 +127,7 @@ export const models: ModelPricing[] = [
         {
           inputTokenThreshold: 272_000,
           inputPricePerMillion: 16,
-          outputPricePerMillion: 80,
+          outputPricePerMillion: 60,
           cachedInputPricePerMillion: 0.8,
           cacheWritePricePerMillion: 20,
         },
@@ -154,7 +154,7 @@ export const models: ModelPricing[] = [
         {
           inputTokenThreshold: 272_000,
           inputPricePerMillion: 4,
-          outputPricePerMillion: 20,
+          outputPricePerMillion: 15,
           cachedInputPricePerMillion: 0.2,
           cacheWritePricePerMillion: 5,
         },
@@ -181,7 +181,7 @@ export const models: ModelPricing[] = [
         {
           inputTokenThreshold: 272_000,
           inputPricePerMillion: 0.2,
-          outputPricePerMillion: 1,
+          outputPricePerMillion: 0.75,
           cachedInputPricePerMillion: 0.02,
           cacheWritePricePerMillion: 0.25,
         },
