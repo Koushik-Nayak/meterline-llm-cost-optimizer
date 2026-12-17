@@ -403,7 +403,13 @@ The following checks were completed:
 - Safe failure for an unsupported-model test input.
 - Manual fallback preserving the previous workload.
 - 15 automated AI schema validation tests.
-- 48 total automated tests passing.
+- 48 total automated tests passing at the initial
+  AI integration milestone.
+- 189 total automated tests passing after subsequent
+  pricing, security and optimization improvements.
+- Production AI extraction verified successfully.
+- Persistent rate-limit and concurrent budget
+  reservation checks completed.
 
 The unsupported-model browser test produced a safe error
 response. The exact provider-side cause was not established.
@@ -415,19 +421,74 @@ The API key remains server-side.
 Users are warned not to submit credentials, confidential
 prompts or customer information.
 
-The AI endpoint is currently restricted to development
-mode until production security controls are implemented.
+### Production API protection
 
-Pending production requirements:
+The AI endpoint is available in the configured Vercel
+deployment through explicit production API activation.
 
-- Persistent IP-based rate limiting.
-- Atomic daily API spending enforcement.
-- Hard daily LLM budget of USD 5.
-- Production configuration validation.
-- Additional timeout and failure-path testing.
+The following controls are implemented:
 
-The current input and output limits restrict individual
-requests, but do not independently enforce a daily budget.
+- AI extraction: 5 requests per IP per 60 seconds.
+- Report creation: 10 requests per IP per 60 seconds.
+- Lead submission: 3 requests per IP per 600 seconds.
+- Persistent rate limiting through atomic PostgreSQL operations.
+- Salted SHA-256 hashing of client IP identifiers.
+- Validation of the Vercel-provided client IP header.
+- Maximum AI request body size of 32768 bytes.
+- Maximum workload description length of 4000 characters.
+- Maximum AI output of 4096 tokens.
+- Server-side timeout of 60 seconds.
+
+### Daily AI budget
+
+Before an external AI request is made, the application
+reserves USD 0.40 against a shared daily budget of USD 5.
+
+The reservation is enforced atomically through the
+reserve_ai_budget PostgreSQL function.
+
+This permits a maximum of 12 accepted reservations per
+UTC day, totaling USD 4.80 in reserved capacity.
+
+Only gemini-3.1-flash-lite has an approved budget
+configuration. Other extraction models are rejected
+until their budget configuration is verified.
+
+Reservations are not refunded after failed requests.
+This conservative policy avoids relying on uncertain
+usage or billing information after an external call.
+
+The reservation amount is a conservative estimate,
+not a measurement of the actual cost of every request.
+Its safety depends on the configured model, token
+limits and verified provider pricing assumptions.
+
+### Failure handling
+
+- Rate limit exceeded: HTTP 429 with Retry-After.
+- Daily AI budget exhausted: HTTP 429 with manual fallback.
+- Invalid request: HTTP 400.
+- Oversized request: HTTP 413.
+- Provider or security verification failure: HTTP 503.
+
+If rate-limit or budget verification fails, the
+application does not proceed with the external AI call.
+
+The manual cost calculator remains available without AI.
+
+### Remaining limitations
+
+- Actual provider billing is not reconciled against
+  individual reservations.
+- Fixed-window rate limits can permit bursts around
+  window boundaries.
+- The production IP identification policy depends on
+  Vercel's trusted proxy behavior.
+- External AI latency and availability remain outside
+  the application's direct control.
+
+See ARCHITECTURE.md and TESTS.md for implementation
+details and security verification.
 
 ## 12. Related files
 
