@@ -407,6 +407,8 @@ The following checks were completed:
   AI integration milestone.
 - 189 total automated tests passing after subsequent
   pricing, security and optimization improvements.
+- 194 total automated tests passing after additional
+  baseline token limit and boundary regression tests.
 - Production AI extraction verified successfully.
 - Persistent rate-limit and concurrent budget
   reservation checks completed.

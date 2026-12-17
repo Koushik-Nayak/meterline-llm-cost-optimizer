@@ -5,7 +5,7 @@
 TokenPilot uses Vitest to test deterministic calculations,
 input validation, security helpers and business rules.
 
-As of December 17, 2026, the project has 189 passing
+As of December 18, 2026, the project has 194 passing
 automated tests across 11 test files.
 
 ## Running the tests
@@ -36,7 +36,7 @@ Run lint and TypeScript verification:
 
 | Test file | Tests | Coverage |
 | --- | ---: | --- |
-| tests/cost-engine.test.ts | 5 | Baseline calculations, token costs, workload totals and invalid inputs |
+| tests/cost-engine.test.ts | 10 | Baseline calculations, token costs, workload totals, invalid inputs, token limits, boundary values and zero output tokens |
 | tests/optimization-engine.test.ts | 19 | Optimization strategies, routing and prevention of double-counting |
 | tests/pricing.test.ts | 17 | Token pricing, context pricing, caching and batch calculations |
 | tests/model-catalogue.test.ts | 35 | Catalogue structure, provider tier coverage, model lookup, context pricing and cache eligibility |
@@ -49,7 +49,7 @@ Run lint and TypeScript verification:
 | tests/savings-policy.test.ts | 13 | Savings thresholds and overlapping recommendation conditions |
 | tests/deepseek-pricing.test.ts | 8 | Peak pricing, cache eligibility, batch restrictions and token limits |
 | tests/together-pricing.test.ts | 16 | Published prices, context limits, cache and batch eligibility, quality policy |
-| Total | 189 | |
+| Total | 194 | |
 
 ## Cost engine coverage
 

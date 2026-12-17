@@ -153,7 +153,7 @@ Manual optimization works without an LLM API key. AI extraction, report sharing 
 
 ## Testing
 
-189 automated tests across 13 test files cover pricing, optimization, model eligibility, AI validation, request limits, budget protection and lead handling.
+194 automated tests across 13 test files cover pricing, optimization, model eligibility, AI validation, request limits, budget protection and lead handling.
 
     npm run lint
     npx next typegen

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -125,5 +124,69 @@ describe("Cost engine", () => {
 
     expect(() => calculateBaseline(workload))
       .toThrow();
+  });
+
+  it("rejects workloads exceeding the input token limit", () => {
+    const model = {
+      ...testModel,
+      maxInputTokens: 999,
+    };
+
+    expect(() =>
+      calculateLineCost(testLine, model)
+    ).toThrow("Workload exceeds token limits");
+  });
+
+  it("rejects workloads exceeding the combined context limit", () => {
+    const model = {
+      ...testModel,
+      maxContextTokens: 1499,
+    };
+
+    expect(() =>
+      calculateLineCost(testLine, model)
+    ).toThrow("Workload exceeds token limits");
+  });
+
+  it("rejects workloads exceeding the output token limit", () => {
+    const model = {
+      ...testModel,
+      maxOutputTokens: 499,
+    };
+
+    expect(() =>
+      calculateLineCost(testLine, model)
+    ).toThrow("Workload exceeds token limits");
+  });
+
+  it("accepts workloads at the exact token limits", () => {
+    const model = {
+      ...testModel,
+      maxInputTokens: 1000,
+      maxOutputTokens: 500,
+      maxContextTokens: 1500,
+    };
+
+    const result = calculateLineCost(
+      testLine,
+      model
+    );
+
+    expect(result.totalCost).toBeCloseTo(700);
+  });
+
+  it("calculates costs for workloads with zero output tokens", () => {
+    const result = calculateLineCost(
+      {
+        ...testLine,
+        outputTokensPerRequest: 0,
+      },
+      testModel
+    );
+
+    expect(result.monthlyOutputTokens).toBe(0);
+    expect(result.inputCost).toBeCloseTo(200);
+    expect(result.outputCost).toBe(0);
+    expect(result.totalCost).toBeCloseTo(200);
   });
 });
