@@ -58,6 +58,13 @@
 - Expanded the model catalogue to 19 models.
 - Increased automated test coverage to 124 passing tests.
 - Verified that the production build completes successfully.
+- Corrected Mistral batch pricing and regression test expectations.
+- Added Gemini implicit caching and additional boundary tests.
+- Corrected committed-capacity discount calculations.
+- Verified OpenAI long-context pricing against official documentation.
+- Improved model context limits and quality evidence.
+- Added Mistral prompt caching support.
+- Increased automated test coverage to 165 passing tests.
 
 **Learned:**
 - How to protect public APIs using atomic database operations.
@@ -79,3 +86,43 @@
 - Prepare the project README.
 - Continue customer conversations and collect genuine feedback.
 - Test additional edge cases and improve the application where needed.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** Approximately 5
+
+**Shipped today:**
+- Verified DeepSeek model pricing, context limits and optimization eligibility.
+- Updated Together AI model coverage and verified pricing references.
+- Improved model quality documentation.
+- Increased automated test coverage to 189 passing tests.
+- Fixed automatic scrolling to optimization results after analysis.
+- Improved responsive dashboard, recommendation cards and report layouts.
+- Verified manual workload persistence and AI extraction in production.
+- Tested consultation requests, price-drop signup and email delivery.
+- Verified public report access and social preview endpoints.
+- Achieved mobile Lighthouse scores of 99 for performance and 100 for accessibility, best practices and SEO.
+- Created the project README with installation instructions, engineering trade-offs and known limitations.
+- Added and verified 10 application screenshots.
+
+**Learned:**
+- Why model availability must be verified separately from published pricing.
+- How provider-specific caching rules affect realistic savings estimates.
+- How React effects and element references improve scrolling behavior after rendering.
+- Why responsive layouts need testing with real results and different screen sizes.
+- How to organize project documentation for quick technical review.
+
+**Stuck on:**
+- Some provider caching requirements were not sufficiently documented, so uncertain savings were excluded.
+- DeepSeek has only two verified distinct model entries in the current catalogue.
+- AI extraction and public reports occasionally took longer to load.
+- The initial results layout was difficult to navigate after analysis.
+- Three screenshot filenames had WebP extensions despite containing PNG data. Corrected the extensions after verification.
+- Identified outdated production security information in PROMPTS.md that needs updating.
+
+**Tomorrow:**
+- Complete the development retrospective.
+- Update outdated prompt and security documentation.
+- Continue genuine customer conversations.
+- Prepare the demo video.
+- Review remaining assignment requirements.
