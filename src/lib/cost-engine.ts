@@ -1,4 +1,3 @@
-
 import type {
   Workload,
   WorkloadLine,
@@ -49,12 +48,10 @@ export function calculateLineCost(
   );
 
   const monthlyInputTokens =
-    line.monthlyRequests *
-    line.inputTokensPerRequest;
+    line.monthlyRequests * line.inputTokensPerRequest;
 
   const monthlyOutputTokens =
-    line.monthlyRequests *
-    line.outputTokensPerRequest;
+    line.monthlyRequests * line.outputTokensPerRequest;
 
   const inputCost = calculateTokenCost(
     monthlyInputTokens,
@@ -66,8 +63,6 @@ export function calculateLineCost(
     pricing.outputPrice
   );
 
-  const totalCost = inputCost + outputCost;
-
   return {
     lineId: line.id,
     lineName: line.name,
@@ -77,22 +72,20 @@ export function calculateLineCost(
     monthlyOutputTokens,
     inputCost,
     outputCost,
-    totalCost,
+    totalCost: inputCost + outputCost,
   };
 }
 
 export function calculateBaseline(
   workload: Workload
 ): BaselineResult {
-  const validated = workloadSchema.parse(workload);
+  const validatedWorkload = workloadSchema.parse(workload);
 
-  const lines = validated.lines.map((line) => {
+  const lines = validatedWorkload.lines.map((line) => {
     const model = getModelById(line.modelId);
 
     if (!model) {
-      throw new Error(
-        `Unknown model: ${line.modelId}`
-      );
+      throw new Error(`Unknown model: ${line.modelId}`);
     }
 
     return calculateLineCost(line, model);
@@ -104,7 +97,7 @@ export function calculateBaseline(
   );
 
   return {
-    workloadName: validated.name,
+    workloadName: validatedWorkload.name,
     lines,
     monthlyCost,
     annualCost: monthlyCost * 12,
