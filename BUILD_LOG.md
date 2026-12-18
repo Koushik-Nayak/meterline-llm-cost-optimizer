@@ -126,3 +126,54 @@
 - Continue genuine customer conversations.
 - Prepare the demo video.
 - Review remaining assignment requirements.
+
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** Approximately 5–6
+
+**Shipped today:**
+- Completed the development retrospective in RETRO.md.
+- Updated PROMPTS.md with AI intake security and validation details.
+- Reviewed project documentation and recorded technical decisions and limitations.
+- Continued preparing the project for final assignment review.
+
+**Learned:**
+- Why documenting actual debugging decisions matters.
+- How to explain AI intake validation and security clearly.
+- The importance of recording limitations rather than overstating project capabilities.
+
+**Stuck on:**
+- Needed to correct outdated security and validation information in the prompt documentation.
+- Reviewed remaining assignment requirements to identify documentation gaps.
+
+**Tomorrow:**
+- Add the final project demo video link to README.md.
+- Complete customer research documentation.
+- Review the remaining submission requirements.
+
+## Day 5 — 2026-12-19
+
+**Hours worked:** Approximately 5–6
+
+**Shipped today:**
+- Added the Loom project demonstration link to README.md.
+- Created and committed CUSTOMER_CONVERSATIONS.md using responses collected from three participants.
+- Reviewed the required participant information and documented their feedback.
+- Checked repository status and verified that changes were pushed to GitHub.
+- Reviewed the assignment's required files and Git commit history.
+
+**Learned:**
+- How customer feedback can influence product features and priorities.
+- Why clear research documentation matters when presenting a product.
+- How to review project deliverables against an assignment checklist.
+
+**Stuck on:**
+- The collected customer feedback was received through written messages rather than 10–15-minute calls.
+- Some participant-specific details and additional direct quotes still need verification.
+- The Git history currently shows four distinct UTC commit dates.
+
+**Tomorrow:**
+- Complete the final assignment documentation review.
+- Verify all required deliverables and automated checks.
+- Fix any remaining genuine issues before submission.
