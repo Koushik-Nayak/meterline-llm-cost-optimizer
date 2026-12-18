@@ -4,7 +4,7 @@ TokenPilot helps developers, engineering teams and founders reduce their LLM API
 
 Built for the Credex Web Development Internship assignment — Meterline.
 
-**[Live Application](https://tokenpilot-black.vercel.app/)** | **Demo Video: Pending recording**
+**[Live Application](https://tokenpilot-black.vercel.app/)** | **[Demo Video – Credex Assignment](https://www.loom.com/share/8cdf2512e7f7470589a1070d1967def9)**
 
 ![TokenPilot](docs/screenshots/landing-page.png)
 
@@ -141,7 +141,7 @@ Manual optimization works without an LLM API key. AI extraction, report sharing 
 5. Set ENABLE_PUBLIC_APIS=true and enable Vercel system environment variables.
 6. Complete the Supabase migrations and deploy.
 
-## Engineering Trade-offs
+## Decisions
 
 | Decision | Reason and trade-off |
 | --- | --- |
