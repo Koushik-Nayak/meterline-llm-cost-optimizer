@@ -6,7 +6,7 @@ TokenPilot uses Vitest to test deterministic calculations,
 input validation, security helpers and business rules.
 
 As of December 18, 2026, the project has 194 passing
-automated tests across 11 test files.
+automated tests across 13 test files.
 
 ## Running the tests
 
