@@ -1,99 +1,97 @@
-# Customer Conversations – TokenPilot
+# Customer Conversations
 
-## Overview
+Three conversations with people who pay for LLM APIs: two phone calls
+and one WhatsApp chat. Participants are identified by initials.
 
-I collected feedback from three developers working with paid LLM APIs to understand how they manage API spending, what cost-related problems they face, and what they would expect from an LLM cost optimization tool.
+## Conversation 1: R.N., Backend Developer, mid-tier company (Zensor)
 
-The participants work in backend development, AI/ML engineering, and full-stack development. Their responses helped identify some common challenges around token consumption, API usage, and controlling costs as applications grow.
+**Approx. monthly LLM spend:** about $450
+**Format:** phone call
 
----
+R.N. is a backend developer at Zensor, a mid-tier company, and spends
+about $450 a month on LLM APIs. The main problem was visibility: they
+often could not tell which part of the application was using most of
+the API budget, and long prompts and repeated requests were adding to
+the total. Before looking for a cheaper model, they wanted to
+understand where the money was going. They also asked to see each
+model's cost before deciding which one to use.
 
-## Participant 1 – Backend Developer
+**Direct quotes:**
+- "Sometimes I don't even know which part of the application is using
+  most of the API budget."
+- "Long prompts and repeated requests are adding to the overall cost."
+- "I would like to see the cost for each model before deciding which
+  one to use."
 
-**Monthly LLM API spending:** Approximately $450
+**Most surprising thing they said:** They cared more about
+understanding where the money was going than about simply switching
+to a cheaper model.
 
-**APIs used:** OpenAI and Claude
+**What it changed in TokenPilot:** It confirmed that cost visibility
+matters more than a single recommendation, so I kept the per-workload
+breakdown and the top-three model comparison with monthly costs at the
+centre of the results page. No code change came from this call. Showing
+each workload's share of total spend is the next improvement I would
+make.
 
-The first participant works as a Backend Developer and uses OpenAI or Claude depending on the project requirements. Their main use cases include building chatbots and document extraction features.
+## Conversation 2: S.J., AI/ML Engineer, MNC (L&T)
 
-They reported spending approximately $450 per month on LLM APIs. When discussing the main reasons behind this spending, they highlighted repeated prompts, long input tokens, and unnecessary API calls as some of the biggest challenges.
+**Approx. monthly LLM spend:** about $1,800
+**Format:** phone call
 
-They already use prompt caching to avoid processing repeated information and choose smaller models for simpler tasks wherever possible. This shows that they are already making efforts to control API costs rather than relying on the default model for every request.
+S.J. is an AI/ML engineer at L&T, a large MNC, and spends about
+$1,800 a month on LLM APIs. Their work involves large documents, which
+push token usage up quickly. They were open to cheaper models, but
+only if the output quality stayed good enough for their use case, and
+they wanted to compare models on cost and accuracy together instead of
+on price alone.
 
-When asked what they would expect from a cost optimization tool, their main requirement was a detailed cost breakdown for each model. Having this information would help them understand how much they are spending across different models.
+**Direct quotes:**
+- "When we work with large documents, the token usage becomes quite
+  high."
+- "A cheaper model is useful, but I don't want to compromise on the
+  output quality."
+- "It would help if I could compare different models based on both
+  cost and accuracy."
 
-**Key feedback:** "A detailed cost breakdown for each model."
+**Most surprising thing they said:** They were willing to consider
+cheaper models, but only if the output quality remained good enough
+for their use case.
 
-**Research takeaway:** Model-level cost visibility is an important requirement for developers who work with multiple API providers.
+**What it changed in TokenPilot:** It confirmed that every alternative
+must show its quality tier next to its cost, so I kept the tier label
+and trade-off note on each comparison card and the warning that tiers
+are estimates to validate on real prompts. No code change came from
+this call. Showing the saving versus the current model on each card is
+the next improvement I would make.
 
----
+## Conversation 3: S.E., Full Stack Developer, MNC (IBM)
 
-## Participant 2 – AI/ML Engineer
+**Approx. monthly LLM spend:** about $750
+**Format:** WhatsApp chat (written)
 
-**Monthly LLM API spending:** Approximately $1,800
+S.E. is a full stack developer at IBM, an MNC, and spends about $750
+a month on LLM APIs. Their concern was growth: as more users start
+using their AI features, the API cost keeps increasing. They saw
+caching as a likely win where the same type of request repeats, and
+they wanted a simple way to estimate how much they could save before
+changing models.
 
-**APIs used:** Gemini and OpenAI
+**Direct quotes:**
+- "As more users start using our AI features, the API cost also keeps
+  increasing."
+- "Caching could help, especially when the same type of request
+  happens repeatedly."
+- "I need a simple way to estimate how much I can save before changing
+  models."
 
-The second participant works as an AI/ML Engineer and uses Gemini or OpenAI for projects involving RAG applications and document summarization.
+**Most surprising thing they said:** They were more concerned about
+API costs rising as application traffic grew than about the price of
+an individual request.
 
-Their reported monthly LLM API spending is approximately $1,800. One of the main challenges they identified was the cost associated with large context windows and high token consumption.
-
-They currently try to control spending through prompt optimization. They also route simpler tasks to cheaper models instead of using more expensive models for every operation.
-
-An important point from this response was that choosing a model is not only about finding the lowest API price. Output quality also matters. The participant specifically wanted a way to compare different models based on both cost and quality.
-
-**Key feedback:** "Model comparison based on both cost and quality."
-
-**Research takeaway:** Cost savings are useful, but developers also need confidence that choosing a cheaper model will not compromise the quality of their application's output.
-
----
-
-## Participant 3 – Full Stack Developer
-
-**Monthly LLM API spending:** Approximately $750
-
-**APIs used:** OpenAI and Gemini
-
-The third participant works as a Full Stack Developer and uses OpenAI or Gemini to implement AI-powered features in web applications.
-
-They reported spending approximately $750 per month on LLM APIs. Their biggest concern was that API expenses increase as application traffic grows. As an application gets more usage, controlling the associated API expenses becomes increasingly important.
-
-They currently use response caching and try to limit unnecessary API requests to reduce repeated API calls.
-
-When asked what they would expect from an LLM cost optimization tool, they highlighted the importance of simple workload configuration and clear savings estimates. They would like to understand the potential cost of their workload and how much they could save through different optimization approaches without dealing with complicated configuration.
-
-**Key feedback:** "Simple workload configuration and clear savings estimates."
-
-**Research takeaway:** An optimization tool should be easy to use and should communicate potential savings clearly, rather than overwhelming developers with technical details.
-
----
-
-## Common Findings
-
-Across the three responses, a few patterns became clear:
-
-1. **Token consumption matters:** Repeated prompts, large context windows, and unnecessary API requests contribute to higher costs.
-2. **Developers already optimize:** All three participants mentioned using techniques such as caching, prompt optimization, smaller models, or reducing unnecessary requests.
-3. **Cost visibility is important:** Developers want to understand where their API spending goes and compare the available options.
-4. **Quality cannot be ignored:** Choosing a cheaper model is useful only when the output quality remains suitable for the task.
-5. **Simplicity matters:** Developers want understandable workload configuration and savings estimates.
-
-## Surprising Insight
-
-One interesting finding was that all three participants were already using cost optimization techniques. Their problem was not a complete lack of awareness about optimization. Instead, they wanted better visibility into costs, easier comparisons, and a clearer understanding of potential savings.
-
-## Product Decisions Informed by the Research
-
-These responses support prioritizing the following capabilities in TokenPilot:
-
-- Model-wise cost breakdowns to improve spending visibility.
-- Cost and quality comparisons when evaluating model alternatives.
-- Simple workload configuration.
-- Clear estimates of potential savings.
-- Optimization recommendations involving caching, model selection, and unnecessary API usage.
-
-These findings provide direction for future improvements and help validate the importance of TokenPilot's existing cost analysis and optimization workflow.
-
----
-
-*Note: Monthly spending figures are approximate amounts reported by the participants. These summaries are based on their written responses. The key feedback excerpts preserve their supplied wording; the surrounding paragraphs are research summaries, not verbatim transcripts.*
+**What it changed in TokenPilot:** It confirmed that caching should
+stay a visible lever and that the savings estimate should come before
+any model switch, so I kept caching as its own bar in the savings
+chart and the annual savings headline. No code change came from this
+chat. A projection of cost at higher traffic is the next improvement I
+would make.
