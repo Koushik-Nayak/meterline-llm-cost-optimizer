@@ -746,3 +746,51 @@ The 24-hour completion window is a best-effort target.
 
 Dedicated inference, geo-pinned inference and provisioned
 throughput are outside the calculation scope.
+
+## Price list (assignment format)
+
+All prices are USD per 1M tokens. Standard short-context rates.
+
+## OpenAI
+- GPT-6.3 Astra: input $8.00 / output $40.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- GPT-6.2 Sol: input $2.00 / output $10.00 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- Prompt caching: write $10.00 / $2.50 / $0.125 (Astra / Sol / Luna), read $0.40 / $0.10 / $0.01 per 1M tokens — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
+- Batch: 50% discount — https://developers.openai.com/api/docs/guides/batch — checked 2026-12-16
+
+## Anthropic
+- Claude Fable 5.2: input $8.00 / output $40.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-16
+- Claude Opus 5.5: input $4.00 / output $20.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-16
+- Claude Sonnet 5.5: input $2.00 / output $10.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-16
+- Claude Haiku 5.5: input $0.10 / output $0.50 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-16
+- Prompt caching (5-minute): write $10.00 / $5.00 / $2.50 / $0.125 (Fable / Opus / Sonnet / Haiku), read $0.20 / $0.20 / $0.10 / $0.01 per 1M tokens — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-16
+- Batch: 50% discount — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-16
+
+## Google Gemini
+- Gemini 4 Carbon: input $4.00 / output $20.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
+- Gemini 3.1 Pro Preview: input $2.00 / output $12.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
+- Gemini 4 Hydrogen: input $1.50 / output $7.50 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
+- Gemini 3.1 Flash-Lite: input $0.25 / output $1.50 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
+- Context caching: read $0.20 / $0.20 / $0.075 / $0.025 (Carbon / 3.1 Pro / Hydrogen / Flash-Lite) per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
+- Batch: 50% discount — https://ai.google.dev/gemini-api/docs/batch-api — checked 2026-12-16
+
+## Mistral
+- Mistral Large 4: input $0.70 / output $2.10 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
+- Mistral Small 4: input $0.15 / output $0.60 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
+- Ministral 3 3B: input $0.10 / output $0.10 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
+- Prompt caching: read $0.07 per 1M tokens (Mistral Large 4 only; no cache write surcharge) — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
+- Batch: 50% discount — https://docs.mistral.ai/inference/batch-processing — checked 2026-12-16
+
+## DeepSeek (peak / off-peak)
+- DeepSeek V4 Pro: input $1.32 peak, $0.66 off-peak / output $3.96 peak, $1.98 off-peak per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-17
+- DeepSeek V4.1 Flash: input $0.30 peak, $0.15 off-peak / output $1.20 peak, $0.60 off-peak per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-17
+- Context caching: read $0.044 / $0.006 peak, $0.022 / $0.003 off-peak (V4 Pro / V4.1 Flash) per 1M tokens — https://api-docs.deepseek.com/guides/kv_cache/ — checked 2026-12-17
+
+## Hosted open-weight (Together AI)
+- GLM-5.3: input $1.26 / output $3.96 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-17
+- GLM-5.3 Flash: input $0.15 / output $0.50 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-17
+- Qwen3.5 9B: input $0.17 / output $0.25 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-17
+- Prompt caching: read $0.234 (GLM-5.3), $0.03 (GLM-5.3 Flash) per 1M tokens — https://www.together.ai/pricing — checked 2026-12-17
+
+## Committed capacity (Meterline, assumed)
+- Flat 20% off list price is an assumption stated in the brief, not a published price.
