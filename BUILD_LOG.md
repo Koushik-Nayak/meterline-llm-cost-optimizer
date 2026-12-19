@@ -171,7 +171,6 @@
 **Stuck on:**
 - The collected customer feedback was received through written messages rather than 10–15-minute calls.
 - Some participant-specific details and additional direct quotes still need verification.
-- The Git history currently shows four distinct UTC commit dates.
 
 **Tomorrow:**
 - Complete the final assignment documentation review.
