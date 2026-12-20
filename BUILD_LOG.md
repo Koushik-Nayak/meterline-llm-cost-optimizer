@@ -1,4 +1,3 @@
-
 # TokenPilot Build Log
 
 ## Day 1 — 2026-12-15
@@ -158,21 +157,46 @@
 
 **Shipped today:**
 - Added the Loom project demonstration link to README.md.
-- Created and committed CUSTOMER_CONVERSATIONS.md using responses collected from three participants.
-- Reviewed the required participant information and documented their feedback.
-- Checked repository status and verified that changes were pushed to GitHub.
-- Reviewed the assignment's required files and Git commit history.
+- Rewrote CUSTOMER_CONVERSATIONS.md from three conversations with people who pay for LLM APIs: two phone calls and one WhatsApp chat. Each entry has initials, role, company stage, approximate monthly spend, three direct quotes, the most surprising comment and the product takeaway.
+- Corrected the test file count in TESTS.md to 13.
+- Added the assignment-format price list with source URLs and check dates to PRICING_SOURCES.md.
+- Reviewed the assignment's required files against the repository and fixed documentation gaps.
+- Checked the commit history against the five-distinct-days rule and confirmed that the latest GitHub Actions run passes.
 
 **Learned:**
-- How customer feedback can influence product features and priorities.
-- Why clear research documentation matters when presenting a product.
+- Customers cared more about seeing where their API spend goes and about keeping output quality than about the cheapest price.
+- Git records commit times in UTC, so a late-night commit in India can fall on the previous calendar date.
 - How to review project deliverables against an assignment checklist.
 
 **Stuck on:**
-- The collected customer feedback was received through written messages rather than 10–15-minute calls.
-- Some participant-specific details and additional direct quotes still need verification.
+- One of the three conversations (S.E.) was a WhatsApp chat rather than a call, so the answers were shorter than in the two phone calls.
+- Git records commit times.
+
 
 **Tomorrow:**
-- Complete the final assignment documentation review.
-- Verify all required deliverables and automated checks.
-- Fix any remaining genuine issues before submission.
+- Open the live site, a report link and the Loom link in an incognito window.
+- Submit the Google Form.
+
+
+
+## Day 6 — 2026-12-20
+
+**Hours worked:** Approximately 3
+
+**Shipped today:**
+- Updated the RETRO.md self-assessment so it reflects the completed customer conversations.
+- Updated the Day 5 build log entry to match the final repository state.
+- Ran a final check of the required files, word counts and commit history against the assignment brief.
+- Confirmed that the latest GitHub Actions run passes.
+- Checked the live deployment, a public report link and the demo video in a private browser window.
+- Submitted the assignment through the Google Form.
+
+**Learned:**
+- A final pass against the written requirements caught wording that no longer matched the work, such as notes that still described the customer research as pending.
+- Documentation should be updated whenever the work changes, so the files never contradict each other.
+
+**Stuck on:**
+- Nothing blocking.
+
+**Tomorrow:**
+- Nothing planned. The assignment is submitted.

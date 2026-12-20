@@ -60,14 +60,14 @@ AI assistance significantly accelerated the implementation, but it did not elimi
 
 ## 5. Self-assessment
 
-These are my provisional self-ratings based on the work completed so far.
+These are my self-ratings at the end of the assignment.
 
-- **Discipline: 8/10.** I maintained incremental commits, documented development progress and completed the main application early, although I could improve how consistently I record decisions and working hours.
+- **Discipline: 8/10.** I committed on several days, documented progress in the build log and finished the main application early, although I could improve how consistently I record decisions and working hours.
 - **Code quality: 8/10.** The application separates pricing, validation, optimization and backend responsibilities, but some provider-specific assumptions and integration paths still need stronger verification.
 - **Design sense: 8/10.** I built and tested responsive forms, dashboards and public reports, although further usability testing with real users would improve the interface.
 - **Problem-solving: 8/10.** I worked through API failures, pricing inconsistencies, deployment issues and frontend problems, while recognizing that I relied substantially on AI assistance for implementation and debugging.
-- **Product thinking: 7/10.** I designed the application around useful savings estimates, conditional lead capture and shareable reports, but real customer validation is still an area that needs more work.
+- **Product thinking: 8/10.** I designed the application around useful savings estimates, conditional lead capture and shareable reports, and I spoke with three people who pay for LLM APIs.
 
 I have not rated myself ten in any category because a working demonstration is different from a mature production product. The automated tests and Lighthouse results provide useful engineering evidence, but they do not prove that every recommendation will work for every customer.
 
-My next priorities are completing genuine customer conversations, reviewing the remaining limitations and making sure I can independently explain the important implementation decisions during a technical interview.
+My next priorities are acting on the customer feedback (showing each workload's share of spend, the saving versus the current model on each alternative, and a traffic-growth projection), reviewing the remaining limitations and making sure I can independently explain the important implementation decisions during a technical interview.

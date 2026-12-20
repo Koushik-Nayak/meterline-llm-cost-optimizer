@@ -4,7 +4,11 @@ TokenPilot helps developers, engineering teams and founders reduce their LLM API
 
 Built for the Credex Web Development Internship assignment — Meterline.
 
-**[Live Application](https://tokenpilot-black.vercel.app/)** | **[Demo Video – Credex Assignment](https://www.loom.com/share/8cdf2512e7f7470589a1070d1967def9)**
+[Live Application](https://tokenpilot-black.vercel.app/) | [Demo Video – Credex Assignment](https://www.loom.com/share/8cdf2512e7f7470589a1070d1967def9)
+
+- **Live URL:** https://tokenpilot-black.vercel.app/
+- **Demo video:** https://www.loom.com/share/8cdf2512e7f7470589a1070d1967def9
+
 
 ![TokenPilot](docs/screenshots/landing-page.png)
 
